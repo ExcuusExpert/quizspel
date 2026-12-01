@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090c14">
+  <meta name="description" content="Live quizspel voor Team Rood en Team Blauw.">
+  <title>Quiz Night — Host</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body class="host-body">
+  <div class="ambient ambient-red"></div><div class="ambient ambient-blue"></div>
+  <div class="app-shell host-shell">
+    <header class="topbar">
+      <a class="brand" href="/host" aria-label="Quiz Night start">
+        <span class="brand-mark">Q<span>!</span></span>
+        <span><strong>QUIZ NIGHT</strong><small>LIVE ARENA</small></span>
+      </a>
+      <div class="topbar-right">
+        <div class="connection-pill"><span class="live-dot" id="host-live-dot"></span><span id="connection-label">Verbinden…</span></div>
+        <button class="button button-quiet button-small" id="new-game-button" type="button">↻ Nieuw spel</button>
+      </div>
+    </header>
+
+    <section class="scoreboard" aria-label="Scorebord">
+      <article class="score-card score-red">
+        <div class="score-team"><span class="team-dot"></span><span>TEAM ROOD</span></div>
+        <div class="score-value" id="score-red">0</div>
+        <div class="score-caption">PUNTEN</div>
+      </article>
+      <div class="versus">VS</div>
+      <article class="score-card score-blue">
+        <div class="score-team"><span class="team-dot"></span><span>TEAM BLAUW</span></div>
+        <div class="score-value" id="score-blue">0</div>
+        <div class="score-caption">PUNTEN</div>
+      </article>
+    </section>
+
+    <main>
+      <section class="board-section" id="board-section">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">KIES JE CATEGORIE</div>
+            <h1>Welk onderwerp<br><span>spelen we?</span></h1>
+          </div>
+          <div class="board-meta"><span class="mini-live"></span><span id="topic-count">12 ONDERWERPEN</span></div>
+        </div>
+        <div class="topic-grid" id="topic-grid" aria-label="Quizonderwerpen">
+          <div class="loading-card">Spelbord laden…</div>
+        </div>
+      </section>
+
+      <section class="duel-section hidden" id="ready-section">
+        <div class="stage-topline"><span class="stage-kicker">NIEUW DUEL</span><span class="stage-counter">MAAK JE KLAAR</span></div>
+        <div class="duel-ready-card">
+          <div class="topic-emblem" id="ready-icon">🚴</div>
+          <div class="eyebrow">HET GEKOZEN ONDERWERP</div>
+          <h1 id="ready-title">Fietsen</h1>
+          <p class="ready-instruction">Stuur beide <strong>1 speler</strong> naar voren voor het duel!</p>
+          <div class="player-readiness">
+            <div class="readiness-team red-readiness"><span class="team-dot"></span><span>Team Rood</span><b id="ready-red">Wacht op telefoon</b></div>
+            <div class="readiness-team blue-readiness"><span class="team-dot"></span><span>Team Blauw</span><b id="ready-blue">Wacht op telefoon</b></div>
+          </div>
+          <button class="button button-primary button-start" id="start-duel-button" type="button">START DUEL <span>→</span></button>
+          <button class="text-button" id="cancel-topic-button" type="button">← Terug naar onderwerpen</button>
+        </div>
+      </section>
+
+      <section class="duel-section hidden" id="question-section">
+        <div class="stage-topline"><span class="stage-kicker" id="question-topic-label">DUEL · FIETSEN</span><span class="stage-counter" id="question-progress">VRAAG 1 / 5</span></div>
+        <div class="question-card">
+          <div class="question-topline"><span class="question-badge">VRAAG</span><span class="question-topic" id="question-topic-icon">🚴 FIETSEN</span></div>
+          <h1 class="question-text" id="question-text">De vraag verschijnt hier.</h1>
+          <div class="answer-reveal hidden" id="answer-reveal"><span class="answer-label">JUISTE ANTWOORD</span><p id="answer-text"></p></div>
+          <div class="buzzer-result hidden" id="buzzer-result" role="status" aria-live="assertive">
+            <span class="result-flash" id="result-flash">⚡</span>
+            <div><small>EERSTE BUZZER</small><strong id="buzzer-team-label">TEAM ROOD HEEFT GEDRUKT!</strong></div>
+          </div>
+          <div class="waiting-buzz" id="waiting-buzz"><span class="pulse-ring"></span>Buzzers zijn actief — wie is het snelst?</div>
+          <div class="host-actions" id="question-actions">
+            <button class="button button-quiet" id="skip-question-button" type="button">Sla vraag over</button>
+          </div>
+          <div class="judge-actions hidden" id="judge-actions">
+            <button class="button button-outline" id="show-answer-button" type="button">◉ Toon antwoord</button>
+            <button class="button button-correct" id="correct-button" type="button"><span>✓</span> Goed · +1</button>
+            <button class="button button-wrong" id="wrong-button" type="button"><span>✕</span> Fout · ander team +1</button>
+            <button class="button button-reset" id="reset-buzzer-button" type="button">↻ Buzzer resetten</button>
+            <button class="button button-quiet button-skip" id="skip-after-buzz-button" type="button">Niemand weet het · overslaan</button>
+          </div>
+        </div>
+        <div class="duel-footer"><span id="duel-points">DUELSCORE · ROOD 0 — 0 BLAUW</span><span>DEZELFDE SPELERS · 5 VRAGEN</span></div>
+      </section>
+
+      <section class="finish-section hidden" id="finish-section">
+        <div class="finish-confetti" aria-hidden="true">✦　✧　✦　✧　✦</div>
+        <div class="eyebrow">QUIZ NIGHT · GAME OVER</div>
+        <div class="winner-crown">🏆</div>
+        <h1 id="finish-title">TEAM ROOD WINT!</h1>
+        <p id="finish-subtitle">Wat een strijd. Dit is de eindstand.</p>
+        <div class="final-score-row">
+          <div class="final-score red-final"><span>TEAM ROOD</span><strong id="final-red">0</strong></div>
+          <div class="final-score blue-final"><span>TEAM BLAUW</span><strong id="final-blue">0</strong></div>
+        </div>
+        <p class="finish-footnote">Alle 12 onderwerpen zijn gespeeld · 60 vragen</p>
+        <button class="button button-primary button-start" id="play-again-button" type="button">SPEEL OPNIEUW <span>↻</span></button>
+      </section>
+    </main>
+
+    <section class="join-section" aria-label="Verbind de telefoons">
+      <div class="join-heading"><div><div class="eyebrow">VERBIND DE SPELERS</div><h2>De buzzers</h2></div><span class="join-hint">Scan de QR-code met beide telefoons</span></div>
+      <div class="join-grid">
+        <article class="join-card join-red">
+          <div class="join-card-copy"><span class="join-chip">SPELER 1</span><h3>Team Rood</h3><a id="red-join-link" href="/team-rood">/team-rood</a><div class="join-status"><span class="team-dot"></span><span id="red-connect-status">Niet verbonden</span></div></div>
+          <img class="qr-image" id="red-qr" alt="QR-code voor Team Rood" loading="lazy">
+        </article>
+        <article class="join-card join-blue">
+          <div class="join-card-copy"><span class="join-chip">SPELER 2</span><h3>Team Blauw</h3><a id="blue-join-link" href="/team-blauw">/team-blauw</a><div class="join-status"><span class="team-dot"></span><span id="blue-connect-status">Niet verbonden</span></div></div>
+          <img class="qr-image" id="blue-qr" alt="QR-code voor Team Blauw" loading="lazy">
+        </article>
+      </div>
+    </section>
+
+    <footer class="host-footer"><span>QUIZ NIGHT <b>•</b> LIVE ARENA <b>•</b> KERSTAVOND 2026</span><span>Gemaakt voor Team Rood & Team Blauw · De Lytse Wierren</span></footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="login-overlay" id="login-overlay">
+    <form class="login-card" id="login-form">
+      <div class="brand-mark login-mark">Q<span>!</span></div>
+      <div class="eyebrow">HOST TOEGANG</div>
+      <h1>Start de<br><span>quizavond.</span></h1>
+      <p>Voer de host-pincode in om het spelbord te beheren.</p>
+      <label class="pin-label" for="host-pin">HOST-PINCODE</label>
+      <input id="host-pin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Voer je pincode in" required>
+      <button class="button button-primary login-submit" type="submit">VERBIND MET SPELBORD <span>→</span></button>
+      <p class="login-error" id="login-error" aria-live="polite"></p>
+      <small>Stel HOST_PIN in via Cloudflare voordat je publiceert.</small>
+    </form>
+  </div>
+  <script type="module" src="/host.js"></script>
+</body>
+</html>
