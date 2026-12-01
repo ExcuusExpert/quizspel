@@ -323,3 +323,39 @@ html, body { background: var(--bg); color: var(--text); }
 .loading-card { border-color: var(--line); color: var(--muted); }
 .text-button:hover { color: #208348; }
 input { color: var(--text); }
+
+
+/* More energetic Quiz Night branding + lively light UI */
+.brand-mark {
+  position: relative; overflow: hidden;
+  border-radius: 15px;
+  background: linear-gradient(145deg,#20c267 0%,#078044 75%,#056435 100%);
+  box-shadow: 0 7px 0 #d5eadb, 0 12px 26px rgba(13,133,66,.22);
+  transform: rotate(-3deg);
+  font-size: 23px;
+}
+.brand-mark::before {
+  content: "✦"; position:absolute; right:4px; top:1px;
+  font-size:10px; color:#d5ffe2; transform:rotate(12deg);
+}
+.brand-mark span { color:#baffd0; }
+.brand:hover .brand-mark { transform:rotate(0deg) scale(1.05); transition:transform .18s ease; }
+.login-mark { width:58px; height:58px; border-radius:18px; font-size:30px; }
+.topbar { padding: 14px 0 18px; }
+.score-card, .question-card, .duel-ready-card {
+  border-radius: 24px;
+  box-shadow: 0 12px 36px rgba(26,83,47,.08);
+}
+.button-primary {
+  background: linear-gradient(110deg,#23bd69,#078344);
+  border:1px solid #078344;
+  box-shadow:0 6px 0 #d3ead9,0 12px 20px rgba(13,133,66,.16);
+}
+.button-primary:hover:not(:disabled) { transform:translateY(-2px); filter:saturate(1.08); }
+.topic-tile { border-radius:18px; transition:transform .16s ease, box-shadow .16s ease; }
+.topic-tile:hover:not(:disabled) { transform:translateY(-3px); box-shadow:0 10px 24px rgba(25,65,39,.08); }
+.question-card { border:1px solid #d6e8db; }
+.question-badge { border-radius:999px; font-weight:800; letter-spacing:.04em; }
+.answer-reveal { border-radius:18px; }
+.result-flash { border-radius:20px; }
+.ambient-green { background:#35c979; }
