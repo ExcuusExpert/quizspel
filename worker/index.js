@@ -66,6 +66,11 @@ export default {
       return json({ ok: true, service: "quizspel-worker", websocket: "/ws" });
     }
 
+    if (url.pathname === "/api/score-state") {
+      const room = env.QUIZ_ROOM.get(env.QUIZ_ROOM.idFromName(ROOM_NAME));
+      return room.fetch("https://quiz-room.internal/score-state");
+    }
+
     if (url.pathname === "/api/host-login" && request.method === "POST") {
       if (!env.HOST_PIN) {
         return json({ ok: false, error: "HOST_PIN ontbreekt. Stel deze in als Cloudflare secret." }, 503);
@@ -107,6 +112,9 @@ export default {
     if (url.pathname === "/host") {
       return env.ASSETS.fetch(routeToAsset(request, "/host.html"));
     }
+    if (url.pathname === "/score") {
+      return env.ASSETS.fetch(routeToAsset(request, "/score.html"));
+    }
     if (url.pathname === "/team-rood") {
       return env.ASSETS.fetch(routeToAsset(request, "/team-rood.html"));
     }
@@ -131,6 +139,10 @@ export class QuizRoom extends DurableObject {
   async fetch(request) {
     await this.ready;
     const url = new URL(request.url);
+
+    if (url.pathname === "/score-state" && request.method === "GET") {
+      return json(this.publicState("team"));
+    }
 
     if (url.pathname === "/issue-host-token" && request.method === "POST") {
       const body = await request.json().catch(() => null);

@@ -1,29 +1,101 @@
-# Quizspel — Cloudflare Worker
+# Quiz Night — Cloudflare Workers
 
-Live quizspel voor Team Rood en Team Blauw, met hostscherm en telefoonbuzzers. De Worker is ingesteld met de naam `quiz`, zodat de standaard Worker-URL `quiz.<jouw-workers.dev-subdomein>.workers.dev` wordt.
+Een live quizspel met drie schermen: één hostscherm en twee telefoons als buzzer. De realtime spelkamer draait in een Cloudflare Durable Object. Er is geen Node.js-server nodig die je zelf 24/7 aan moet laten staan.
 
-## Deploy rechtstreeks vanuit GitHub
+## Wat zit erin?
 
-1. Upload de volledige inhoud van deze map naar een GitHub-repository (bestanden in de root van de repository, niet in een extra map).
-2. Open Cloudflare Dashboard → **Workers & Pages** → **Create** → **Worker** → **Import from GitHub**.
-3. Koppel GitHub en selecteer deze repository.
-4. Stel bij de build/deploy-configuratie in:
-   - Install command: `npm install`
-   - Deploy command: `npx wrangler deploy`
-   - Build command: leeg (geen frontend-build nodig)
-5. Deploy.
-6. In de Worker-instellingen → **Settings → Variables and Secrets**, voeg een secret toe:
-   - Name: `HOST_PIN`
-   - Value: kies je eigen host-pincode
-7. Deploy opnieuw als Cloudflare dat vraagt.
+- `/host` — hostscherm met scorebord, 12 categorieën, duelbesturing, antwoord onthullen en eindscherm.
+- `/team-rood` — rode telefoonbuzzer.
+- `/team-blauw` — blauwe telefoonbuzzer.
+- 60 ingebouwde Nederlandstalige quizvragen (12 onderwerpen × 5 vragen).
+- Realtime WebSockets via een SQLite-backed Durable Object.
+- Server bepaalt de eerste buzzer; de tweede druk wordt genegeerd.
+- Goed antwoord: punt voor het drukkende team. Fout antwoord: punt voor het andere team.
+- Buzzer resetten of een vraag overslaan zonder punten.
+- Geluid via Web Audio API en trilsignaal op de telefoon die als eerste drukt.
+- Hostscherm met QR-codes en directe links voor beide telefoons.
 
-Als je Workers.dev-subdomein `hessel` is, wordt de URL `https://quiz.hessel.workers.dev` (controleer of workers.dev voor je account is ingeschakeld).
+## 1. Benodigd
 
-## Routes
+- Een Cloudflare-account.
+- Node.js (LTS) en npm.
+- Wrangler CLI (wordt via dit project geïnstalleerd).
 
-- `/host` — hostscherm
-- `/team-rood` — buzzer Team Rood
-- `/team-blauw` — buzzer Team Blauw
-- `/api/health` — statuscheck
+## 2. Installeren
 
-De realtime room gebruikt een Durable Object. De Durable Object-binding en migratie staan in `wrangler.jsonc`.
+Open een terminal in de projectmap:
+
+```bash
+npm install
+npx wrangler login
+```
+
+## 3. Lokale test
+
+Maak een `.dev.vars`-bestand door `.dev.vars.example` te kopiëren en kies een eigen host-pincode:
+
+```text
+HOST_PIN=een-eigen-geheime-pincode
+```
+
+Start daarna de ontwikkelserver:
+
+```bash
+npm run dev
+```
+
+Open het hostscherm op `http://localhost:8787/host`.
+
+**Testen met telefoons op hetzelfde wifi-netwerk:** start Wrangler bereikbaar op je lokale netwerk (bijvoorbeeld met `npx wrangler dev --ip 0.0.0.0`) en open op de laptop én telefoons het adres met het lokale IP-adres van de laptop, bijvoorbeeld `http://192.168.1.25:8787/host`. Gebruik niet `localhost` op de telefoons: dat verwijst naar de telefoon zelf. Je firewall moet lokale verbindingen toestaan.
+
+## 4. Publiceren naar Cloudflare
+
+Log eerst in bij Wrangler als dat nog niet is gebeurd:
+
+```bash
+npx wrangler login
+```
+
+Publiceer de Worker met de ingebouwde statische bestanden:
+
+```bash
+npm run deploy
+```
+
+Stel daarna de geheime host-pincode in als Cloudflare Secret:
+
+```bash
+npx wrangler secret put HOST_PIN
+```
+
+Typ bij de prompt een eigen pincode. Gebruik geen voorbeeldpincode en deel deze niet met spelers. Wrangler publiceert de secret als Worker-instelling. Open daarna de `workers.dev`-URL uit de deploy-uitvoer en ga naar `/host`.
+
+De telefoons kunnen daarna via de QR-codes op het hostscherm verbinden. De host en telefoons mogen op verschillende netwerken zitten, zolang ze internet hebben.
+
+## 5. Eigen domein
+
+Koppel in Cloudflare bij **Workers & Pages → quizspel-live → Settings → Domains & Routes** een eigen domein of subdomein. De routes blijven `/host`, `/team-rood` en `/team-blauw`.
+
+## Spelregels in deze build
+
+1. De host kiest één nog niet gespeeld onderwerp. De vragen blijven verborgen.
+2. Beide spelers nemen plaats; telefoons blijven geblokkeerd.
+3. De host start het duel; vraag 1 verschijnt en beide buzzers worden actief.
+4. Zodra een telefoon als eerste drukt, vergrendelt de server beide buzzers.
+5. De host kan het antwoord tonen en kiest Goed, Fout of Buzzer resetten. Er is ook een optie om zonder punten over te slaan.
+6. Na vijf vragen wordt het onderwerp automatisch gemarkeerd als gespeeld.
+7. Na alle twaalf onderwerpen verschijnt de eindstand.
+
+## Technische keuzes
+
+- **Cloudflare Workers Static Assets:** serveert HTML, CSS en JavaScript vanuit dezelfde Worker-deployment.
+- **Durable Objects:** één centrale `QuizRoom` beheert de spelstatus en de WebSocket-verbindingen.
+- **SQLite-backed Durable Object:** nieuwe Durable Object-namespace met SQLite-opslag.
+- **WebSocket Hibernation API:** laat de Durable Object slapen wanneer er geen berichten zijn, zonder actieve telefoons los te koppelen.
+- **Host-authenticatie:** het hostscherm vereist de `HOST_PIN` secret.
+
+## Belangrijk
+
+Deze eerste versie gebruikt één gedeelde quizruimte per deployment. Dat is bedoeld voor één quizavond / één spel tegelijk. Iedereen die de teamlink kent, kan op de bijbehorende teamplek verbinden; een nieuwe verbinding voor dezelfde teamrol vervangt de vorige. Deel de teamlinks dus alleen met de spelers.
+
+De QR-afbeeldingen worden door een externe QR-service gerenderd. De QR-code bevat alleen de teamlink van je eigen site; je kunt de links ook rechtstreeks openen.

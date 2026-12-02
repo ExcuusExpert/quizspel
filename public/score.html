@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090c14">
+  <meta name="description" content="Live scorebord van Quiz Night.">
+  <title>Quiz Night — Scorebord</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/app.css">
+  <style>
+    .score-shell{max-width:1100px;padding-top:34px}.score-hero{text-align:center;margin:34px 0 24px}.score-hero h1{font:700 clamp(34px,6vw,58px)/1.05 "Space Grotesk",sans-serif;letter-spacing:-2px;margin:10px 0}.score-hero p{color:var(--muted);margin:0}.score-shell .scoreboard{margin:28px 0 34px}.score-shell .score-card{min-height:190px;padding:26px 30px}.score-shell .score-value{font-size:clamp(64px,11vw,100px);margin-top:17px}.score-shell .versus{width:54px;height:54px}.score-status{margin:0 auto 30px;padding:17px 20px;border:1px solid var(--line);border-radius:16px;background:var(--panel);text-align:center;color:#c5cede}.score-status strong{color:white}.score-topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.score-topic{display:flex;align-items:center;gap:12px;padding:14px 15px;border:1px solid var(--line);border-radius:14px;background:rgba(18,23,36,.76);min-width:0}.score-topic.done{border-color:rgba(45,212,164,.25)}.score-topic-icon{font-size:24px}.score-topic-info{min-width:0;flex:1}.score-topic-info strong,.score-topic-info small{display:block}.score-topic-info strong{font-size:13px}.score-topic-info small{margin-top:4px;color:var(--muted);font-size:10px}.score-topic-result{font:700 12px "Space Grotesk",sans-serif;color:var(--green);white-space:nowrap}.score-footer{text-align:center;color:#68758b;font-size:10px;letter-spacing:1.6px;margin:34px 0 10px}.score-live{display:inline-flex;align-items:center;gap:9px}.score-live .live-dot{background:var(--green);box-shadow:0 0 12px rgba(45,212,164,.6)}
+    @media(max-width:700px){.score-shell{width:calc(100% - 28px);padding-top:20px}.score-shell .scoreboard{grid-template-columns:1fr 34px 1fr;gap:7px}.score-shell .score-card{min-height:145px;padding:18px 14px}.score-shell .score-team{font-size:9px;letter-spacing:1px}.score-shell .score-value{font-size:58px}.score-shell .versus{width:34px;height:34px;font-size:10px}.score-topics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.score-topic{padding:11px 9px;gap:8px}.score-topic-icon{font-size:20px}.score-topic-info strong{font-size:11px}.score-topic-result{font-size:10px}}
+  </style>
+</head>
+<body class="host-body">
+  <div class="ambient ambient-red"></div><div class="ambient ambient-blue"></div>
+  <div class="app-shell host-shell score-shell">
+    <header class="topbar">
+      <a class="brand" href="/host" aria-label="Quiz Night start"><span class="brand-mark">Q<span>!</span></span><span><strong>QUIZ NIGHT</strong><small>LIVE SCOREBORD</small></span></a>
+      <div class="topbar-right"><div class="connection-pill score-live"><span class="live-dot" id="score-live-dot"></span><span id="score-connection">Verbinden…</span></div></div>
+    </header>
+    <section class="score-hero"><div class="eyebrow">KERSTAVOND 2026</div><h1>HET SCOREBORD</h1><p>De tussenstand wordt automatisch live bijgewerkt.</p></section>
+    <section class="scoreboard" aria-label="Live scores">
+      <article class="score-card score-red"><div class="score-team"><span class="team-dot"></span><span>TEAM ROOD</span></div><div class="score-value" id="score-red">0</div><div class="score-caption">PUNTEN</div></article>
+      <div class="versus">VS</div>
+      <article class="score-card score-blue"><div class="score-team"><span class="team-dot"></span><span>TEAM BLAUW</span></div><div class="score-value" id="score-blue">0</div><div class="score-caption">PUNTEN</div></article>
+    </section>
+    <div class="score-status" id="score-status">Spel wordt geladen…</div>
+    <section><div class="section-heading"><div><div class="eyebrow">VOORTGANG</div><h1>De onderwerpen</h1></div><div class="board-meta" id="topic-count">0 / 12 GESPEELD</div></div><div class="score-topics" id="score-topics"></div></section>
+    <footer class="score-footer">KERSTAVOND 2026 · DE LYTSE WIERREN</footer>
+  </div>
+  <script>
+    const $ = id => document.getElementById(id);
+    const topicsEl = $('score-topics');
+    function render(state) {
+      $('score-red').textContent = state.scores.red;
+      $('score-blue').textContent = state.scores.blue;
+      $('topic-count').textContent = `${state.completedTopics.length} / ${state.topics.length} GESPEELD`;
+      const active = state.selectedTopicTitle;
+      let status = 'Wachten tot het spel begint…';
+      if (state.status === 'ready') status = `Volgend duel: <strong>${active}</strong> — spelers maken zich klaar.`;
+      if (state.status === 'question') status = `LIVE VRAAG · <strong>${active}</strong> · Vraag ${state.questionIndex + 1} van ${state.questionTotal}`;
+      if (state.status === 'buzzed') status = `<strong>⚡ ${state.buzzedBy === 'red' ? 'TEAM ROOD' : 'TEAM BLAUW'} heeft als eerste gedrukt!</strong> · ${active}`;
+      if (state.status === 'finished') status = '🏆 <strong>Alle onderwerpen zijn gespeeld!</strong> ' + (state.scores.red === state.scores.blue ? 'Het is gelijkspel.' : `${state.scores.red > state.scores.blue ? 'Team Rood' : 'Team Blauw'} wint!`);
+      $('score-status').innerHTML = status;
+      topicsEl.replaceChildren();
+      for (const topic of state.topics) {
+        const done = state.completedTopics.includes(topic.id);
+        const result = state.topicResults[topic.id];
+        const item = document.createElement('article');
+        item.className = `score-topic${done ? ' done' : ''}`;
+        const icon = document.createElement('span'); icon.className = 'score-topic-icon'; icon.textContent = topic.icon;
+        const info = document.createElement('div'); info.className = 'score-topic-info';
+        const name = document.createElement('strong'); name.textContent = topic.title;
+        const detail = document.createElement('small'); detail.textContent = done ? 'Onderwerp afgerond' : (topic.id === state.selectedTopicId ? 'Nu bezig' : 'Nog te spelen');
+        info.append(name, detail); item.append(icon, info);
+        if (done && result) { const points = document.createElement('span'); points.className = 'score-topic-result'; points.textContent = `${result.points.red}–${result.points.blue}`; item.append(points); }
+        topicsEl.append(item);
+      }
+    }
+    async function refresh() {
+      try {
+        const response = await fetch('/api/score-state', { cache: 'no-store' });
+        if (!response.ok) throw new Error('offline');
+        render(await response.json());
+        $('score-live-dot').classList.add('online'); $('score-connection').textContent = 'LIVE VERBONDEN';
+      } catch {
+        $('score-live-dot').classList.remove('online'); $('score-connection').textContent = 'OPNIEUW VERBINDEN';
+      }
+    }
+    refresh(); setInterval(refresh, 1200);
+  </script>
+</body>
+</html>

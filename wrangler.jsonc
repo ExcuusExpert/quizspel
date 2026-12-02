@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "quiz",
+  "name": "quizspel-live",
   "main": "worker/index.js",
   "compatibility_date": "2026-11-30",
   "assets": {
