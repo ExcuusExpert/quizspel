@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090c14">
+  <meta name="description" content="Welkom op de feestelijke quizavond — Kerstavond 2026.">
+  <title>Welkom — Kerstavond 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--bg:#090c14;--text:#f7f8fc;--muted:#9aa6bb;--red:#fb4b61;--blue:#4a9cff;--green:#2dd4a4;--purple:#8b5cf6;font-family:"DM Sans",system-ui,sans-serif}
+    *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text)}body{min-height:100vh;overflow:hidden;display:grid;place-items:center;position:relative}
+    .ambient{position:fixed;width:48vw;height:48vw;max-width:760px;max-height:760px;border-radius:50%;filter:blur(115px);opacity:.2;pointer-events:none;animation:drift 13s ease-in-out infinite alternate}.red{background:#fa3453;left:-20vw;top:-18vh}.blue{background:#176ee8;right:-20vw;bottom:-20vh;animation-delay:-6s}.purple{background:#7848e8;width:30vw;height:30vw;left:38%;top:48%;opacity:.13;animation-duration:17s}
+    .stars{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 12% 20%,#fff9 50%,transparent 100%),radial-gradient(1.5px 1.5px at 78% 16%,#fff8 50%,transparent 100%),radial-gradient(2px 2px at 62% 72%,#fff8 50%,transparent 100%),radial-gradient(1.5px 1.5px at 25% 82%,#fff9 50%,transparent 100%),radial-gradient(2px 2px at 90% 58%,#fff7 50%,transparent 100%);animation:twinkle 4s ease-in-out infinite alternate}
+    .snow{position:fixed;inset:-12vh 0 0;pointer-events:none;opacity:.65;background-image:radial-gradient(3px 3px at 8% 12%,#fff9 45%,transparent 55%),radial-gradient(2px 2px at 24% 36%,#fff8 45%,transparent 55%),radial-gradient(3px 3px at 43% 8%,#fff9 45%,transparent 55%),radial-gradient(2px 2px at 66% 26%,#fff8 45%,transparent 55%),radial-gradient(3px 3px at 84% 17%,#fff9 45%,transparent 55%),radial-gradient(2px 2px at 94% 60%,#fff8 45%,transparent 55%);background-size:230px 230px;animation:snowfall 18s linear infinite}
+    .wrap{position:relative;z-index:2;width:min(900px,calc(100% - 34px));text-align:center;padding:44px 20px 34px;animation:appear 1s cubic-bezier(.2,.8,.2,1) both}
+    .brand{display:inline-flex;align-items:center;gap:11px;margin-bottom:clamp(38px,8vh,78px);color:var(--text);text-align:left}.brand-mark{display:grid;place-items:center;width:45px;height:45px;border-radius:14px;background:linear-gradient(145deg,#fc5368,#8b4ef4 58%,#358ef9);font:800 23px "Space Grotesk";box-shadow:0 8px 30px #7857f455}.brand strong,.brand small{display:block}.brand strong{font:700 15px "Space Grotesk";letter-spacing:1.3px}.brand small{margin-top:3px;color:#8995aa;font-size:9px;font-weight:800;letter-spacing:2.5px}
+    .eyebrow{display:inline-flex;align-items:center;gap:10px;padding:9px 14px;border:1px solid #ffffff19;border-radius:99px;background:#ffffff08;color:#c5cde0;font-size:10px;font-weight:800;letter-spacing:2.5px}.eyebrow:before,.eyebrow:after{content:"✦";color:#f5c96b;font-size:11px}
+    h1{margin:24px 0 12px;font:700 clamp(52px,10vw,112px)/.98 "Space Grotesk",sans-serif;letter-spacing:-.075em;text-shadow:0 12px 55px #0008}h1 span{display:block;background:linear-gradient(100deg,#fff 5%,#ffd98b 34%,#ff8292 62%,#8bc5ff 94%);background-size:220% auto;background-clip:text;-webkit-background-clip:text;color:transparent;animation:shine 7s linear infinite}
+    .subtitle{margin:0 auto;color:#b5bfd1;font-size:clamp(15px,2.4vw,20px);line-height:1.65}.subtitle strong{color:#fff;font-weight:700}
+    .sparkle-row{display:flex;justify-content:center;gap:clamp(22px,6vw,65px);margin:38px 0 42px;color:#dce5f6;font-size:clamp(23px,4vw,34px)}.sparkle-row span{display:inline-block;animation:bob 3s ease-in-out infinite}.sparkle-row span:nth-child(2){animation-delay:-1s;color:#ffd98b}.sparkle-row span:nth-child(3){animation-delay:-2s;color:#ff8292}.sparkle-row span:nth-child(4){animation-delay:-.5s;color:#8bc5ff}.sparkle-row span:nth-child(5){animation-delay:-1.5s;color:#8de6ca}
+    .start{position:relative;z-index:5;display:inline-flex;align-items:center;justify-content:center;gap:15px;min-width:245px;min-height:62px;padding:0 28px;border:1px solid #ffffff30;border-radius:16px;color:#fff;text-decoration:none;background:linear-gradient(105deg,#f64c65,#8454f4 65%,#397df3);box-shadow:0 14px 40px #7653f24d,0 0 0 7px #ffffff08;font-size:12px;font-weight:900;letter-spacing:1.5px;transition:transform .2s,filter .2s,box-shadow .2s;animation:buttonGlow 3s ease-in-out infinite;margin:25px auto 0}.start:hover{transform:translateY(-4px) scale(1.025);filter:brightness(1.12);box-shadow:0 20px 55px #7653f277,0 0 0 9px #ffffff0b}.start:active{transform:scale(.99)}.arrow{font-size:20px;transition:transform .2s}.start:hover .arrow{transform:translateX(5px)}
+    .hint{margin:17px 0 0;color:#77839a;font-size:11px;letter-spacing:.3px}.footer{position:fixed;z-index:2;bottom:22px;left:15px;right:15px;text-align:center;color:#718098;font-size:9px;font-weight:800;letter-spacing:2.7px}
+    .orbit{position:fixed;z-index:1;left:50%;top:48%;width:min(78vw,650px);aspect-ratio:1;border:1px solid #ffffff0a;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;animation:rotate 65s linear infinite}.orbit:before,.orbit:after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:#ffcf77;box-shadow:0 0 22px #ffcf77;top:12%;left:17%}.orbit:after{width:7px;height:7px;background:#75baff;box-shadow:0 0 20px #75baff;top:78%;left:84%}
+    @keyframes drift{to{transform:translate(8vw,7vh) scale(1.12)}}@keyframes twinkle{to{opacity:.45;transform:scale(1.025)}}@keyframes snowfall{to{transform:translateY(25vh)}}@keyframes shine{to{background-position:220% center}}@keyframes bob{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-12px) rotate(7deg)}}@keyframes buttonGlow{0%,100%{box-shadow:0 14px 40px #7653f24d,0 0 0 7px #ffffff08}50%{box-shadow:0 18px 48px #7653f277,0 0 0 11px #ffffff09}}@keyframes rotate{to{transform:translate(-50%,-50%) rotate(360deg)}}@keyframes appear{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @media(max-width:600px){.start{min-width:220px;min-height:52px;padding:0 17px;font-size:10px}.sparkle-row{margin:30px 0 34px}.footer{font-size:8px;letter-spacing:1.8px;bottom:16px}.orbit{width:110vw}.start{min-width:220px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+  <div class="ambient red"></div><div class="ambient blue"></div><div class="ambient purple"></div>
+  <div class="stars"></div><div class="snow"></div><div class="orbit"></div>
+  <main class="wrap">
+    <div class="eyebrow">KERSTAVOND 2026</div>
+    <h1>Welkom <span>binnen!</span></h1>
+    <p class="subtitle">Vanavond draait alles om gezelligheid, fanatisme<br>en natuurlijk… <strong>de grote quiz!</strong></p>
+    <a class="start" href="https://quizspel.hesselh.workers.dev/score">START SPEL <span class="arrow">→</span></a>
+    <div class="sparkle-row" aria-hidden="true"><span>✦</span><span>❄</span><span>★</span><span>❄</span><span>✦</span></div>
+    <p class="hint">Iedereen klaar? Dan kunnen we beginnen!</p>
+  </main>
+  <footer class="footer">DE LYTSE WIERREN · KERSTAVOND 2026</footer>
+</body>
+</html>
