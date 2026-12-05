@@ -104,10 +104,30 @@ export function lightColorCommands(teamOrColor, brightness = 1000, env = {}) {
   ];
 }
 
-export function lightOffCommands(env = {}) {
-  return [{ code: env.TUYA_POWER_CODE || "switch_led", value: false }];
+export function lightAmbientSceneCommands(env = {}) {
+  const sceneUnit = (hue) => ({
+    unit_change_mode: "gradient",
+    unit_switch_duration: 0,
+    unit_gradient_duration: 100,
+    bright: 1000,
+    temperature: 0,
+    h: hue,
+    s: 1000,
+    v: 1000
+  });
+  return [
+    { code: env.TUYA_POWER_CODE || "switch_led", value: true },
+    { code: env.TUYA_MODE_CODE || "work_mode", value: "scene" },
+    {
+      code: env.TUYA_SCENE_CODE || "scene_data_v2",
+      value: {
+        scene_num: 1,
+        scene_units: [sceneUnit(0), sceneUnit(240), sceneUnit(0)]
+      }
+    }
+  ];
 }
 
-export function lightBlinkPowerCommand(on, env = {}) {
-  return [{ code: env.TUYA_POWER_CODE || "switch_led", value: on }];
+export function lightOffCommands(env = {}) {
+  return [{ code: env.TUYA_POWER_CODE || "switch_led", value: false }];
 }

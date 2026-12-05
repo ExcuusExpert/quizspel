@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { TOPICS } from "../shared/questions.js";
-import { lightColorCommands, tuyaConfigured } from "../worker/tuya.js";
+import { lightAmbientSceneCommands, lightColorCommands, tuyaConfigured } from "../worker/tuya.js";
 
 assert.equal(TOPICS.length, 12, "Er moeten precies 12 onderwerpen zijn.");
 assert.equal(TOPICS.reduce((sum, topic) => sum + topic.questions.length, 0), 60, "Er moeten precies 60 vragen zijn.");
@@ -27,5 +27,25 @@ assert.deepEqual(lightColorCommands("red"), [
   { code: "work_mode", value: "colour" },
   { code: "colour_data_v2", value: { h: 0, s: 1000, v: 1000 } }
 ], "De kleuractie moet het standaard datapuntformaat van de lamp gebruiken.");
+assert.deepEqual(lightColorCommands("red", 50), [
+  { code: "switch_led", value: true },
+  { code: "work_mode", value: "colour" },
+  { code: "colour_data_v2", value: { h: 0, s: 1000, v: 50 } }
+], "De dimstand van de buzzer moet de teamkleur op 5% houden, niet uitschakelen.");
+assert.deepEqual(lightAmbientSceneCommands(), [
+  { code: "switch_led", value: true },
+  { code: "work_mode", value: "scene" },
+  {
+    code: "scene_data_v2",
+    value: {
+      scene_num: 1,
+      scene_units: [
+        { unit_change_mode: "gradient", unit_switch_duration: 0, unit_gradient_duration: 100, bright: 1000, temperature: 0, h: 0, s: 1000, v: 1000 },
+        { unit_change_mode: "gradient", unit_switch_duration: 0, unit_gradient_duration: 100, bright: 1000, temperature: 0, h: 240, s: 1000, v: 1000 },
+        { unit_change_mode: "gradient", unit_switch_duration: 0, unit_gradient_duration: 100, bright: 1000, temperature: 0, h: 0, s: 1000, v: 1000 }
+      ]
+    }
+  }
+], "De normale lichtstand moet een vloeiende rood-blauw-rood-scène sturen.");
 
 console.log("Projectcontrole geslaagd: quizinhoud en Tuya-lampcommando's gecontroleerd.");

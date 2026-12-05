@@ -102,7 +102,7 @@ De QR-afbeeldingen worden door een externe QR-service gerenderd. De QR-code beva
 
 ## 6. Tuya / LSC Smart Connect-verlichting (optioneel)
 
-De hostpagina heeft nu een blok **Lichtbediening** met de standen **Normaal** en **Uit**. Als Tuya is ingesteld, reageert de lamp automatisch op de quiz: de eerste buzzer laat de teamkleur knipperen, Goed laat de kleur van het scorende team branden en Fout de kleur van het andere team. Na de korte puntbevestiging keert de verlichting terug naar de gekozen Normaal/Uit-stand.
+De hostpagina heeft nu een blok **Lichtbediening** met de standen **Normaal** en **Uit**. Als Tuya is ingesteld, reageert de lamp automatisch op de quiz: de eerste buzzer pulseert de teamkleur tussen volle helderheid en 5%, Goed laat de kleur van het scorende team branden en Fout de kleur van het andere team. Na de korte puntbevestiging keert de verlichting terug naar de gekozen Normaal/Uit-stand.
 
 ### Benodigd uit Tuya Developer Platform
 
@@ -125,6 +125,6 @@ Voor Europa gebruikt de code standaard `https://openapi.tuyaeu.com`. Als jouw Tu
 
 ### Apparaatcommando's
 
-De code gebruikt `switch_led`, `work_mode` en `colour_data_v2`. De kleur wordt als JSON met `h`, `s` en `v` verstuurd, zoals het standaardinstructieset van de LSC Smart GLS A60 verwacht. Als jouw apparaat andere standaardcodes toont, controleer dan in Tuya Developer Platform bij de functies van het apparaat welke codes en waarden het ondersteunt. De optionele Worker Secrets `TUYA_POWER_CODE`, `TUYA_MODE_CODE` en `TUYA_COLOR_CODE` kunnen de drie standaardcodes overschrijven.
+De code gebruikt `switch_led`, `work_mode`, `colour_data_v2` en `scene_data_v2`. De kleur wordt als JSON met `h`, `s` en `v` verstuurd, zoals het standaardinstructieset van de LSC Smart GLS A60 verwacht. Als jouw apparaat andere standaardcodes toont, controleer dan in Tuya Developer Platform bij de functies van het apparaat welke codes en waarden het ondersteunt. De optionele Worker Secrets `TUYA_POWER_CODE`, `TUYA_MODE_CODE`, `TUYA_COLOR_CODE` en `TUYA_SCENE_CODE` kunnen de codes overschrijven.
 
-De normale stand wisselt rustig tussen blauw, paars en rood. De buzzerstand knippert door de lamp aan en uit te schakelen. De verlichting draait server-side in de Durable Object; er zijn geen Tuya-sleutels in de browser. Zonder ingestelde Tuya-gegevens blijft het quizspel gewoon werken.
+De normale stand gebruikt `scene_data_v2` om de lamp zelf langzaam van rood naar blauw en terug te laten faden, zonder elke paar seconden een nieuw cloudcommando te sturen. Bij de buzzer blijft de lamp aan en pulseert de teamkleur tussen volle helderheid en 5%. De verlichting draait server-side in de Durable Object; er zijn geen Tuya-sleutels in de browser. Zonder ingestelde Tuya-gegevens blijft het quizspel gewoon werken.

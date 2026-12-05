@@ -1,6 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { TOPICS, getTopic } from "../shared/questions.js";
-import { sendTuyaCommands, lightColorCommands, lightOffCommands, lightBlinkPowerCommand, tuyaConfigured } from "./tuya.js";
+import { sendTuyaCommands, lightColorCommands, lightAmbientSceneCommands, lightOffCommands, tuyaConfigured } from "./tuya.js";
 
 const ROOM_NAME = "main-quiz-room";
 const TEAM_ROLES = new Set(["red", "blue"]);
@@ -396,8 +396,8 @@ export class QuizRoom extends DurableObject {
       return;
     }
     if (effect === "ambient") {
-      await this.sendLight(lightColorCommands("blue", 1000, this.env));
-      await this.ctx.storage.setAlarm(Date.now() + 2200);
+      await this.ctx.storage.deleteAlarm();
+      await this.sendLight(lightAmbientSceneCommands(this.env));
       return;
     }
     if (effect === "blink" && team) {
@@ -423,25 +423,11 @@ export class QuizRoom extends DurableObject {
     const effect = this.lightEffect;
     if (!effect) return;
 
-    if (effect.type === "ambient") {
-      // Rustige blauw-paars-rood kleurcyclus met tussenstappen.
-      // De timing blijft bewust ruim om Tuya-cloudverzoeken te beperken.
-      const palette = [220, 245, 270, 295, 320, 345, 0, 345, 320, 295, 270, 245];
-      this.lightPhase = (this.lightPhase + 1) % palette.length;
-      await this.ctx.storage.put("lightPhase", this.lightPhase);
-      await this.sendLight(lightColorCommands(palette[this.lightPhase], 1000, this.env));
-      await this.ctx.storage.setAlarm(Date.now() + 2200);
-      return;
-    }
-
     if (effect.type === "blink" && effect.team) {
       this.lightPhase = this.lightPhase ? 0 : 1;
       await this.ctx.storage.put("lightPhase", this.lightPhase);
-      if (this.lightPhase) {
-        await this.sendLight(lightColorCommands(effect.team));
-      } else {
-        await this.sendLight(lightBlinkPowerCommand(false, this.env));
-      }
+      const brightness = this.lightPhase ? 1000 : 50;
+      await this.sendLight(lightColorCommands(effect.team, brightness, this.env));
       await this.ctx.storage.setAlarm(Date.now() + 1100);
       return;
     }
