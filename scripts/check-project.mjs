@@ -40,9 +40,9 @@ assert.deepEqual(lightAmbientSceneCommands(), [
     value: JSON.stringify({
       scene_num: 1,
       scene_units: [
-        { unit_change_mode: "gradient", unit_switch_duration: 0, unit_gradient_duration: 100, bright: 1000, temperature: 0, h: 0, s: 1000, v: 1000 },
-        { unit_change_mode: "gradient", unit_switch_duration: 0, unit_gradient_duration: 100, bright: 1000, temperature: 0, h: 240, s: 1000, v: 1000 },
-        { unit_change_mode: "gradient", unit_switch_duration: 0, unit_gradient_duration: 100, bright: 1000, temperature: 0, h: 0, s: 1000, v: 1000 }
+        { unit_change_mode: "gradient", unit_switch_duration: 0, unit_gradient_duration: 100, bright: 0, temperature: 0, h: 0, s: 1000, v: 1000 },
+        { unit_change_mode: "gradient", unit_switch_duration: 0, unit_gradient_duration: 100, bright: 0, temperature: 0, h: 240, s: 1000, v: 1000 },
+        { unit_change_mode: "gradient", unit_switch_duration: 0, unit_gradient_duration: 100, bright: 0, temperature: 0, h: 0, s: 1000, v: 1000 }
       ]
     })
   }

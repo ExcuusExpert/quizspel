@@ -109,7 +109,7 @@ export function lightAmbientSceneCommands(env = {}) {
     unit_change_mode: "gradient",
     unit_switch_duration: 0,
     unit_gradient_duration: 100,
-    bright: 1000,
+    bright: 0,
     temperature: 0,
     h: hue,
     s: 1000,
