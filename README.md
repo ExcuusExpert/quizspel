@@ -99,3 +99,32 @@ Koppel in Cloudflare bij **Workers & Pages → quizspel-live → Settings → Do
 Deze eerste versie gebruikt één gedeelde quizruimte per deployment. Dat is bedoeld voor één quizavond / één spel tegelijk. Iedereen die de teamlink kent, kan op de bijbehorende teamplek verbinden; een nieuwe verbinding voor dezelfde teamrol vervangt de vorige. Deel de teamlinks dus alleen met de spelers.
 
 De QR-afbeeldingen worden door een externe QR-service gerenderd. De QR-code bevat alleen de teamlink van je eigen site; je kunt de links ook rechtstreeks openen.
+
+## 6. Tuya / LSC Smart Connect-verlichting (optioneel)
+
+De hostpagina heeft nu een blok **Lichtbediening** met de standen **Normaal** en **Uit**. Als Tuya is ingesteld, reageert de lamp automatisch op de quiz: de eerste buzzer laat de teamkleur knipperen, Goed laat de kleur van het scorende team branden en Fout de kleur van het andere team. Na de korte puntbevestiging keert de verlichting terug naar de gekozen Normaal/Uit-stand.
+
+### Benodigd uit Tuya Developer Platform
+
+- Cloud Project met de Smart Home-methode en de juiste API-toegang.
+- Client ID en Client Secret van het project.
+- Het apparaat-ID van de LSC-lamp.
+- Een gekoppeld Tuya Smart-app-account en de lamp die in dat project zichtbaar is.
+
+### Cloudflare Worker Secrets instellen
+
+Voer deze opdrachten uit in de projectmap. Plak de waarden alleen in de Wrangler-prompt; zet ze niet in frontendbestanden of in GitHub-code:
+
+```bash
+npx wrangler secret put TUYA_CLIENT_ID
+npx wrangler secret put TUYA_CLIENT_SECRET
+npx wrangler secret put TUYA_DEVICE_ID
+```
+
+Voor Europa gebruikt de code standaard `https://openapi.tuyaeu.com`. Als jouw Tuya-project een andere regio gebruikt, stel dan ook `TUYA_ENDPOINT` in op de officiële API-host die bij jouw project hoort.
+
+### Belangrijke compatibiliteitsnotitie
+
+De code gebruikt de gangbare Tuya-lampcommando's `switch_led`, `work_mode` en `colour_data`, met HSV-kleurdata. Niet elk LSC-model gebruikt exact dezelfde datapuntcodes of kleurindeling. Als de lamp niet reageert, controleer dan in Tuya Developer Platform bij de functies van het apparaat welke codes en waarden jouw specifieke lamp ondersteunt. De optionele Worker Secrets `TUYA_POWER_CODE`, `TUYA_MODE_CODE` en `TUYA_COLOR_CODE` kunnen de drie standaardcodes overschrijven.
+
+De normale stand wisselt rustig tussen blauw, paars en rood. De buzzerstand knippert door de lamp aan en uit te schakelen. De verlichting draait server-side in de Durable Object; er zijn geen Tuya-sleutels in de browser. Zonder ingestelde Tuya-gegevens blijft het quizspel gewoon werken.

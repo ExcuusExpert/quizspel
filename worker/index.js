@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { TOPICS, getTopic } from "../shared/questions.js";
+import { sendTuyaCommands, lightColorCommands, lightOffCommands, lightBlinkPowerCommand, tuyaConfigured } from "./tuya.js";
 
 const ROOM_NAME = "main-quiz-room";
 const TEAM_ROLES = new Set(["red", "blue"]);
@@ -17,6 +18,7 @@ function freshGame() {
     answerShown: false,
     roundPoints: { red: 0, blue: 0 },
     lastEvent: { id: crypto.randomUUID(), type: "new-game" },
+    lightMode: "normal",
     createdAt: Date.now()
   };
 }
@@ -129,10 +131,15 @@ export default {
 export class QuizRoom extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
+    this.env = env;
     this.game = null;
     this.ready = this.ctx.blockConcurrencyWhile(async () => {
       this.game = (await this.ctx.storage.get("game")) || freshGame();
       this.hostToken = (await this.ctx.storage.get("hostToken")) || null;
+      this.lightPreference = (await this.ctx.storage.get("lightPreference")) || "normal";
+      this.lightEffect = (await this.ctx.storage.get("lightEffect")) || null;
+      this.lightPhase = (await this.ctx.storage.get("lightPhase")) || 0;
+      this.lightRequestChain = Promise.resolve();
     });
   }
 
@@ -218,7 +225,21 @@ export class QuizRoom extends DurableObject {
 
     if (action === "new-game") {
       this.game = freshGame();
+      this.game.lightMode = this.lightPreference;
+      await this.resumePreferredLight();
       this.game.lastEvent = { id: crypto.randomUUID(), type: "new-game" };
+      await this.saveAndBroadcast();
+      return;
+    }
+
+    if (action === "set-light-mode") {
+      const mode = payload.mode === "off" ? "off" : payload.mode === "normal" ? "normal" : null;
+      if (!mode) return;
+      this.lightPreference = mode;
+      game.lightMode = mode;
+      await this.ctx.storage.put("lightPreference", mode);
+      if (mode === "off") await this.setLightEffect("off");
+      else await this.setLightEffect("ambient");
       await this.saveAndBroadcast();
       return;
     }
@@ -243,6 +264,7 @@ export class QuizRoom extends DurableObject {
       game.buzzedBy = null;
       game.answerShown = false;
       this.event("question-started", { questionIndex: game.questionIndex });
+      await this.resumePreferredLight();
       await this.saveAndBroadcast();
       return;
     }
@@ -276,6 +298,7 @@ export class QuizRoom extends DurableObject {
       game.scores[scoringTeam] += 1;
       game.roundPoints[scoringTeam] += 1;
       this.advanceQuestion(action === "mark-correct" ? "correct" : "wrong", scoringTeam);
+      await this.setLightEffect("result", scoringTeam);
       await this.saveAndBroadcast();
       return;
     }
@@ -286,6 +309,7 @@ export class QuizRoom extends DurableObject {
       game.buzzedBy = null;
       game.answerShown = false;
       this.event("buzzer-reset");
+      await this.resumePreferredLight();
       await this.saveAndBroadcast();
       return;
     }
@@ -293,6 +317,7 @@ export class QuizRoom extends DurableObject {
     if (action === "skip-question") {
       if (game.status !== "question" && game.status !== "buzzed") return;
       this.advanceQuestion("skipped", null);
+      await this.resumePreferredLight();
       await this.saveAndBroadcast();
     }
   }
@@ -303,6 +328,7 @@ export class QuizRoom extends DurableObject {
     this.game.buzzedBy = role;
     this.game.answerShown = false;
     this.event("buzzed", { team: role });
+    await this.setLightEffect("blink", role);
     await this.saveAndBroadcast();
   }
 
@@ -339,6 +365,92 @@ export class QuizRoom extends DurableObject {
     this.event(resultType, { team: scoringTeam, nextQuestion: game.questionIndex + 1 });
   }
 
+  async sendLight(commands) {
+    // Serialiseer lichtcommando's zodat een oude kleuractie geen nieuwere actie overschrijft.
+    this.lightRequestChain = this.lightRequestChain
+      .catch(() => {})
+      .then(() => sendTuyaCommands(this.env, this.ctx.storage, commands));
+    try {
+      await this.lightRequestChain;
+    } catch (error) {
+      console.warn("Tuya lichtactie mislukt:", error?.message || error);
+    }
+  }
+
+  async setLightEffect(effect, team = null) {
+    if (this.lightPreference === "off" && effect !== "off") return;
+    this.lightEffect = { type: effect, team, changedAt: Date.now() };
+    this.lightPhase = 0;
+    await this.ctx.storage.put("lightEffect", this.lightEffect);
+    await this.ctx.storage.put("lightPhase", this.lightPhase);
+
+    if (!tuyaConfigured(this.env)) {
+      await this.ctx.storage.deleteAlarm();
+      console.warn("Tuya is nog niet ingesteld. Voeg de TUYA Worker Secrets toe.");
+      return;
+    }
+
+    if (effect === "off") {
+      await this.ctx.storage.deleteAlarm();
+      await this.sendLight(lightOffCommands(this.env));
+      return;
+    }
+    if (effect === "ambient") {
+      await this.sendLight(lightColorCommands("blue", 1000, this.env));
+      await this.ctx.storage.setAlarm(Date.now() + 2200);
+      return;
+    }
+    if (effect === "blink" && team) {
+      this.lightPhase = 1;
+      await this.ctx.storage.put("lightPhase", this.lightPhase);
+      await this.sendLight(lightColorCommands(team, 1000, this.env));
+      await this.ctx.storage.setAlarm(Date.now() + 1100);
+      return;
+    }
+    if (effect === "result" && team) {
+      await this.sendLight(lightColorCommands(team, 1000, this.env));
+      await this.ctx.storage.setAlarm(Date.now() + 2600);
+    }
+  }
+
+  async resumePreferredLight() {
+    if (this.lightPreference === "off") await this.setLightEffect("off");
+    else await this.setLightEffect("ambient");
+  }
+
+  async alarm() {
+    await this.ready;
+    const effect = this.lightEffect;
+    if (!effect) return;
+
+    if (effect.type === "ambient") {
+      // Rustige blauw-paars-rood kleurcyclus met tussenstappen.
+      // De timing blijft bewust ruim om Tuya-cloudverzoeken te beperken.
+      const palette = [220, 245, 270, 295, 320, 345, 0, 345, 320, 295, 270, 245];
+      this.lightPhase = (this.lightPhase + 1) % palette.length;
+      await this.ctx.storage.put("lightPhase", this.lightPhase);
+      await this.sendLight(lightColorCommands(palette[this.lightPhase], 1000, this.env));
+      await this.ctx.storage.setAlarm(Date.now() + 2200);
+      return;
+    }
+
+    if (effect.type === "blink" && effect.team) {
+      this.lightPhase = this.lightPhase ? 0 : 1;
+      await this.ctx.storage.put("lightPhase", this.lightPhase);
+      if (this.lightPhase) {
+        await this.sendLight(lightColorCommands(effect.team));
+      } else {
+        await this.sendLight(lightBlinkPowerCommand(false, this.env));
+      }
+      await this.ctx.storage.setAlarm(Date.now() + 1100);
+      return;
+    }
+
+    if (effect.type === "result") {
+      await this.resumePreferredLight();
+    }
+  }
+
   event(type, extra = {}) {
     this.game.lastEvent = { id: crypto.randomUUID(), type, at: Date.now(), ...extra };
   }
@@ -356,6 +468,7 @@ export class QuizRoom extends DurableObject {
       : null;
     const state = {
       status: game.status,
+      lightMode: this.lightPreference,
       scores: game.scores,
       topics: TOPICS.map(({ id, title, icon }) => ({ id, title, icon })),
       completedTopics: game.completedTopics,

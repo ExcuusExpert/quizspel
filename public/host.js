@@ -11,7 +11,8 @@ const els = {
   questionActions: $("question-actions"), judgeActions: $("judge-actions"), duelPoints: $("duel-points"),
   finish: $("finish-section"), finishTitle: $("finish-title"), finishSubtitle: $("finish-subtitle"), finalRed: $("final-red"), finalBlue: $("final-blue"),
   toast: $("toast"), redStatus: $("red-connect-status"), blueStatus: $("blue-connect-status"), redJoinLink: $("red-join-link"), blueJoinLink: $("blue-join-link"),
-  redQr: $("red-qr"), blueQr: $("blue-qr")
+  redQr: $("red-qr"), blueQr: $("blue-qr"),
+  lightNormal: $("light-normal-button"), lightOff: $("light-off-button")
 };
 
 let socket = null;
@@ -123,6 +124,11 @@ function renderConnections(state) {
 
 function render(state) {
   currentState = state;
+  const normalLights = state.lightMode !== "off";
+  els.lightNormal.classList.toggle("is-active", normalLights);
+  els.lightOff.classList.toggle("is-active", !normalLights);
+  els.lightNormal.setAttribute("aria-pressed", String(normalLights));
+  els.lightOff.setAttribute("aria-pressed", String(!normalLights));
   els.scoreRed.textContent = state.scores.red;
   els.scoreBlue.textContent = state.scores.blue;
   setStage(state);
@@ -269,6 +275,8 @@ $("wrong-button").addEventListener("click", () => sendAction("mark-wrong"));
 $("reset-buzzer-button").addEventListener("click", () => sendAction("reset-buzzer"));
 $("skip-question-button").addEventListener("click", () => sendAction("skip-question"));
 $("skip-after-buzz-button").addEventListener("click", () => sendAction("skip-question"));
+$("light-normal-button").addEventListener("click", () => sendAction("set-light-mode", { mode: "normal" }));
+$("light-off-button").addEventListener("click", () => sendAction("set-light-mode", { mode: "off" }));
 
 function setJoinLinks() {
   const redUrl = `${location.origin}/team-rood`;
