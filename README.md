@@ -113,7 +113,7 @@ De hostpagina heeft nu een blok **Lichtbediening** met de standen **Normaal** en
 
 ### Cloudflare Worker Secrets instellen
 
-Voer deze opdrachten uit in de projectmap. Plak de waarden alleen in de Wrangler-prompt; zet ze niet in frontendbestanden of in GitHub-code:
+De Worker accepteert de namen `TUYA_ACCESS_ID` en `TUYA_ACCESS_SECRET` (zoals in Tuya) én de equivalente namen `TUYA_CLIENT_ID` en `TUYA_CLIENT_SECRET`. Stel de secrets in met de namen die je al gebruikt, of gebruik onderstaande opdrachten. Plak de waarden alleen in de Wrangler-prompt; zet ze niet in frontendbestanden of in GitHub-code:
 
 ```bash
 npx wrangler secret put TUYA_CLIENT_ID
@@ -123,8 +123,8 @@ npx wrangler secret put TUYA_DEVICE_ID
 
 Voor Europa gebruikt de code standaard `https://openapi.tuyaeu.com`. Als jouw Tuya-project een andere regio gebruikt, stel dan ook `TUYA_ENDPOINT` in op de officiële API-host die bij jouw project hoort.
 
-### Belangrijke compatibiliteitsnotitie
+### Apparaatcommando's
 
-De code gebruikt de gangbare Tuya-lampcommando's `switch_led`, `work_mode` en `colour_data`, met HSV-kleurdata. Niet elk LSC-model gebruikt exact dezelfde datapuntcodes of kleurindeling. Als de lamp niet reageert, controleer dan in Tuya Developer Platform bij de functies van het apparaat welke codes en waarden jouw specifieke lamp ondersteunt. De optionele Worker Secrets `TUYA_POWER_CODE`, `TUYA_MODE_CODE` en `TUYA_COLOR_CODE` kunnen de drie standaardcodes overschrijven.
+De code gebruikt `switch_led`, `work_mode` en `colour_data_v2`. De kleur wordt als JSON met `h`, `s` en `v` verstuurd, zoals het standaardinstructieset van de LSC Smart GLS A60 verwacht. Als jouw apparaat andere standaardcodes toont, controleer dan in Tuya Developer Platform bij de functies van het apparaat welke codes en waarden het ondersteunt. De optionele Worker Secrets `TUYA_POWER_CODE`, `TUYA_MODE_CODE` en `TUYA_COLOR_CODE` kunnen de drie standaardcodes overschrijven.
 
 De normale stand wisselt rustig tussen blauw, paars en rood. De buzzerstand knippert door de lamp aan en uit te schakelen. De verlichting draait server-side in de Durable Object; er zijn geen Tuya-sleutels in de browser. Zonder ingestelde Tuya-gegevens blijft het quizspel gewoon werken.

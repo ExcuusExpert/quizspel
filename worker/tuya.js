@@ -21,21 +21,27 @@ async function hmacSha256(secret, value) {
 }
 
 export function tuyaConfigured(env) {
-  return Boolean(env.TUYA_CLIENT_ID && env.TUYA_CLIENT_SECRET && env.TUYA_DEVICE_ID);
+  return Boolean(
+    (env.TUYA_CLIENT_ID || env.TUYA_ACCESS_ID)
+    && (env.TUYA_CLIENT_SECRET || env.TUYA_ACCESS_SECRET)
+    && env.TUYA_DEVICE_ID
+  );
 }
 
 async function signedRequest(env, path, { method = "GET", body = "", accessToken = "" } = {}) {
   const endpoint = (env.TUYA_ENDPOINT || DEFAULT_ENDPOINT).replace(/\/$/, "");
+  const clientId = env.TUYA_CLIENT_ID || env.TUYA_ACCESS_ID;
+  const clientSecret = env.TUYA_CLIENT_SECRET || env.TUYA_ACCESS_SECRET;
   const timestamp = String(Date.now());
   const nonce = crypto.randomUUID().replaceAll("-", "");
   const contentHash = body ? await sha256(body) : EMPTY_SHA256;
   const stringToSign = `${method}\n${contentHash}\n\n${path}`;
   const signContent = accessToken
-    ? `${env.TUYA_CLIENT_ID}${accessToken}${timestamp}${nonce}${stringToSign}`
-    : `${env.TUYA_CLIENT_ID}${timestamp}${nonce}${stringToSign}`;
-  const signature = await hmacSha256(env.TUYA_CLIENT_SECRET, signContent);
+    ? `${clientId}${accessToken}${timestamp}${nonce}${stringToSign}`
+    : `${clientId}${timestamp}${nonce}${stringToSign}`;
+  const signature = await hmacSha256(clientSecret, signContent);
   const headers = {
-    client_id: env.TUYA_CLIENT_ID,
+    client_id: clientId,
     t: timestamp,
     nonce,
     sign_method: "HMAC-SHA256",
@@ -86,11 +92,6 @@ export async function sendTuyaCommands(env, storage, commands) {
   return { ok: true };
 }
 
-function hsvHex(hue, saturation = 1000, value = 1000) {
-  const part = (number) => Math.max(0, Math.min(65535, Math.round(number))).toString(16).padStart(4, "0");
-  return `${part(hue)}${part(saturation)}${part(value)}`;
-}
-
 export function lightColorCommands(teamOrColor, brightness = 1000, env = {}) {
   const hue = teamOrColor === "red" ? 0
     : teamOrColor === "blue" ? 220
@@ -99,7 +100,7 @@ export function lightColorCommands(teamOrColor, brightness = 1000, env = {}) {
   return [
     { code: env.TUYA_POWER_CODE || "switch_led", value: true },
     { code: env.TUYA_MODE_CODE || "work_mode", value: "colour" },
-    { code: env.TUYA_COLOR_CODE || "colour_data", value: hsvHex(hue, 1000, brightness) }
+    { code: env.TUYA_COLOR_CODE || "colour_data_v2", value: { h: hue, s: 1000, v: brightness } }
   ];
 }
 
