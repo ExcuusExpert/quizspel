@@ -120,10 +120,10 @@ export function lightAmbientSceneCommands(env = {}) {
     { code: env.TUYA_MODE_CODE || "work_mode", value: "scene" },
     {
       code: env.TUYA_SCENE_CODE || "scene_data_v2",
-      value: {
+      value: JSON.stringify({
         scene_num: 1,
         scene_units: [sceneUnit(0), sceneUnit(240), sceneUnit(0)]
-      }
+      })
     }
   ];
 }

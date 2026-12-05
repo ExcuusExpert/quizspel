@@ -27,24 +27,24 @@ assert.deepEqual(lightColorCommands("red"), [
   { code: "work_mode", value: "colour" },
   { code: "colour_data_v2", value: { h: 0, s: 1000, v: 1000 } }
 ], "De kleuractie moet het standaard datapuntformaat van de lamp gebruiken.");
-assert.deepEqual(lightColorCommands("red", 50), [
+assert.deepEqual(lightColorCommands("red", 200), [
   { code: "switch_led", value: true },
   { code: "work_mode", value: "colour" },
-  { code: "colour_data_v2", value: { h: 0, s: 1000, v: 50 } }
-], "De dimstand van de buzzer moet de teamkleur op 5% houden, niet uitschakelen.");
+  { code: "colour_data_v2", value: { h: 0, s: 1000, v: 200 } }
+], "De kleuractie moet ook een lage maar niet-nul helderheid ondersteunen.");
 assert.deepEqual(lightAmbientSceneCommands(), [
   { code: "switch_led", value: true },
   { code: "work_mode", value: "scene" },
   {
     code: "scene_data_v2",
-    value: {
+    value: JSON.stringify({
       scene_num: 1,
       scene_units: [
         { unit_change_mode: "gradient", unit_switch_duration: 0, unit_gradient_duration: 100, bright: 1000, temperature: 0, h: 0, s: 1000, v: 1000 },
         { unit_change_mode: "gradient", unit_switch_duration: 0, unit_gradient_duration: 100, bright: 1000, temperature: 0, h: 240, s: 1000, v: 1000 },
         { unit_change_mode: "gradient", unit_switch_duration: 0, unit_gradient_duration: 100, bright: 1000, temperature: 0, h: 0, s: 1000, v: 1000 }
       ]
-    }
+    })
   }
 ], "De normale lichtstand moet een vloeiende rood-blauw-rood-scène sturen.");
 

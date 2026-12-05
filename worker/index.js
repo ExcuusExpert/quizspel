@@ -426,7 +426,7 @@ export class QuizRoom extends DurableObject {
     if (effect.type === "blink" && effect.team) {
       this.lightPhase = this.lightPhase ? 0 : 1;
       await this.ctx.storage.put("lightPhase", this.lightPhase);
-      const brightness = this.lightPhase ? 1000 : 50;
+      const brightness = this.lightPhase ? 1000 : 200;
       await this.sendLight(lightColorCommands(effect.team, brightness, this.env));
       await this.ctx.storage.setAlarm(Date.now() + 1100);
       return;
