@@ -107,9 +107,9 @@ export function lightColorCommands(teamOrColor, brightness = 1000, env = {}) {
 export function lightAmbientSceneCommands(env = {}) {
   const sceneUnit = (hue) => ({
     unit_change_mode: "gradient",
-    unit_switch_duration: 0,
-    unit_gradient_duration: 100,
-    bright: 1000,
+    unit_switch_duration: 29,
+    unit_gradient_duration: 29,
+    bright: 0,
     temperature: 0,
     h: hue,
     s: 1000,
@@ -119,8 +119,8 @@ export function lightAmbientSceneCommands(env = {}) {
     {
       code: env.TUYA_SCENE_CODE || "scene_data_v2",
       value: JSON.stringify({
-        scene_num: 1,
-        scene_units: [sceneUnit(0), sceneUnit(240), sceneUnit(0)]
+        scene_num: 7,
+        scene_units: [sceneUnit(1), sceneUnit(224)]
       })
     },
     { code: env.TUYA_MODE_CODE || "work_mode", value: "scene" },

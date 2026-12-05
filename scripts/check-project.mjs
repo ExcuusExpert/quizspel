@@ -36,16 +36,15 @@ assert.deepEqual(lightAmbientSceneCommands(), [
   {
     code: "scene_data_v2",
     value: JSON.stringify({
-      scene_num: 1,
+      scene_num: 7,
       scene_units: [
-        { unit_change_mode: "gradient", unit_switch_duration: 0, unit_gradient_duration: 100, bright: 1000, temperature: 0, h: 0, s: 1000, v: 1000 },
-        { unit_change_mode: "gradient", unit_switch_duration: 0, unit_gradient_duration: 100, bright: 1000, temperature: 0, h: 240, s: 1000, v: 1000 },
-        { unit_change_mode: "gradient", unit_switch_duration: 0, unit_gradient_duration: 100, bright: 1000, temperature: 0, h: 0, s: 1000, v: 1000 }
+        { unit_change_mode: "gradient", unit_switch_duration: 29, unit_gradient_duration: 29, bright: 0, temperature: 0, h: 1, s: 1000, v: 1000 },
+        { unit_change_mode: "gradient", unit_switch_duration: 29, unit_gradient_duration: 29, bright: 0, temperature: 0, h: 224, s: 1000, v: 1000 }
       ]
     })
   },
   { code: "work_mode", value: "scene" },
   { code: "switch_led", value: true }
-], "De normale lichtstand moet een vloeiende rood-blauw-rood-scène sturen.");
+], "De normale stand moet de door het apparaat gerapporteerde rood-blauwe scène starten.");
 
 console.log("Projectcontrole geslaagd: quizinhoud en Tuya-lampcommando's gecontroleerd.");
