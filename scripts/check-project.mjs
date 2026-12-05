@@ -35,13 +35,13 @@ assert.deepEqual(lightColorCommands("red", 200), [
 assert.deepEqual(lightAmbientSceneCommands(), [
   {
     code: "scene_data_v2",
-    value: JSON.stringify({
+    value: {
       scene_num: 7,
       scene_units: [
         { unit_change_mode: "gradient", unit_switch_duration: 29, unit_gradient_duration: 29, bright: 0, temperature: 0, h: 1, s: 1000, v: 1000 },
         { unit_change_mode: "gradient", unit_switch_duration: 29, unit_gradient_duration: 29, bright: 0, temperature: 0, h: 224, s: 1000, v: 1000 }
       ]
-    })
+    }
   },
   { code: "work_mode", value: "scene" },
   { code: "switch_led", value: true }
