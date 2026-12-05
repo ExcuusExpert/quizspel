@@ -12,7 +12,7 @@ const els = {
   finish: $("finish-section"), finishTitle: $("finish-title"), finishSubtitle: $("finish-subtitle"), finalRed: $("final-red"), finalBlue: $("final-blue"),
   toast: $("toast"), redStatus: $("red-connect-status"), blueStatus: $("blue-connect-status"), redJoinLink: $("red-join-link"), blueJoinLink: $("blue-join-link"),
   redQr: $("red-qr"), blueQr: $("blue-qr"),
-  lightNormal: $("light-normal-button"), lightOff: $("light-off-button")
+  lightNormal: $("light-normal-button"), lightOff: $("light-off-button"), buildVersion: $("host-build-version")
 };
 
 let socket = null;
@@ -67,6 +67,22 @@ function showToast(message) {
 function setOnline(online) {
   els.liveDot.classList.toggle("online", online);
   els.connectionLabel.textContent = online ? "Live verbonden" : "Verbinding verbroken";
+}
+
+async function loadBuildVersion() {
+  try {
+    const response = await fetch("/api/version", { cache: "no-store" });
+    const result = await response.json();
+    if (!response.ok || !result.ok || typeof result.versionId !== "string") {
+      throw new Error(result.error || "Buildversie kon niet worden opgehaald.");
+    }
+    els.buildVersion.textContent = `BUILD ${result.versionId.slice(0, 8)}`;
+    els.buildVersion.title = `Cloudflare Worker-versie: ${result.versionId}`;
+  } catch (error) {
+    els.buildVersion.textContent = "BUILD ONBEKEND";
+    els.buildVersion.title = error.message || "Buildversie kon niet worden opgehaald.";
+    console.warn("Buildversie niet beschikbaar:", error);
+  }
 }
 
 function setStage(state) {
@@ -291,4 +307,5 @@ function setJoinLinks() {
 }
 
 setJoinLinks();
+loadBuildVersion();
 if (token) connect();

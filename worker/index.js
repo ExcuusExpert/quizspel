@@ -68,6 +68,14 @@ export default {
       return json({ ok: true, service: "quizspel-worker", websocket: "/ws" });
     }
 
+    if (url.pathname === "/api/version") {
+      const versionId = env.CF_VERSION_METADATA?.id;
+      if (typeof versionId !== "string" || !versionId) {
+        return json({ ok: false, error: "Cloudflare-buildversie is niet beschikbaar." }, 503);
+      }
+      return json({ ok: true, versionId });
+    }
+
     if (url.pathname === "/api/score-state") {
       const room = env.QUIZ_ROOM.get(env.QUIZ_ROOM.idFromName(ROOM_NAME));
       return room.fetch("https://quiz-room.internal/score-state");
@@ -145,6 +153,7 @@ export class QuizRoom extends DurableObject {
 
   async fetch(request) {
     await this.ready;
+    await this.ensureIdleLight();
     const url = new URL(request.url);
 
     if (url.pathname === "/score-state" && request.method === "GET") {
@@ -186,6 +195,18 @@ export class QuizRoom extends DurableObject {
     }
 
     return new Response("Not found", { status: 404 });
+  }
+
+  async ensureIdleLight() {
+    const gameIsActive = this.game.status === "question" || this.game.status === "buzzed";
+    const resultLightIsPlaying = this.lightEffect?.type === "result";
+    const versionId = this.env.CF_VERSION_METADATA?.id;
+    const savedSceneAttempt = versionId ? await this.ctx.storage.get("ambientSceneAttemptVersion") : null;
+    const sceneNeedsRefresh = this.lightEffect?.type !== "ambient" || (versionId && savedSceneAttempt !== versionId);
+    if (!gameIsActive && !resultLightIsPlaying && this.lightPreference !== "off" && tuyaConfigured(this.env) && sceneNeedsRefresh) {
+      if (versionId) await this.ctx.storage.put("ambientSceneAttemptVersion", versionId);
+      await this.setLightEffect("ambient");
+    }
   }
 
   async webSocketMessage(socket, rawMessage) {
@@ -372,8 +393,10 @@ export class QuizRoom extends DurableObject {
       .then(() => sendTuyaCommands(this.env, this.ctx.storage, commands));
     try {
       await this.lightRequestChain;
+      return true;
     } catch (error) {
       console.warn("Tuya lichtactie mislukt:", error?.message || error);
+      return false;
     }
   }
 
@@ -397,7 +420,9 @@ export class QuizRoom extends DurableObject {
     }
     if (effect === "ambient") {
       await this.ctx.storage.deleteAlarm();
-      await this.sendLight(lightAmbientSceneCommands(this.env));
+      const sent = await this.sendLight(lightAmbientSceneCommands(this.env));
+      const versionId = this.env.CF_VERSION_METADATA?.id;
+      if (sent && versionId) await this.ctx.storage.put("ambientSceneAttemptVersion", versionId);
       return;
     }
     if (effect === "blink" && team) {
