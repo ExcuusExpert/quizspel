@@ -41,6 +41,21 @@
     .score-footer{text-align:center;color:#68758b;font-size:9px;letter-spacing:1.4px;margin:0;line-height:1}
     .score-live{display:inline-flex;align-items:center;gap:9px}
     .score-live .live-dot{background:var(--green);box-shadow:0 0 12px rgba(45,212,164,.6)}
+    /* Quizshow-effecten voor de televisie */
+    .show-overlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;pointer-events:none;background:radial-gradient(ellipse at center,rgba(8,12,23,.82),rgba(8,12,23,.94));opacity:0;visibility:hidden;transition:opacity .18s,visibility .18s}
+    .show-overlay.active{opacity:1;visibility:visible}
+    .countdown-content{text-align:center;transform:scale(.72);opacity:0}
+    .show-overlay.active .countdown-content{animation:countdown-pop .82s cubic-bezier(.16,.85,.25,1) both}
+    .countdown-kicker{font-size:clamp(14px,2vw,25px);font-weight:900;letter-spacing:.28em;color:#d4deef;text-transform:uppercase}
+    .countdown-number{font:900 clamp(120px,28vw,360px)/.95 "Space Grotesk",sans-serif;letter-spacing:-.08em;color:#fff;text-shadow:0 0 35px rgba(91,153,255,.55),0 12px 0 rgba(0,0,0,.2)}
+    .countdown-number.go{font-size:clamp(82px,18vw,230px);color:#45e0b0;text-shadow:0 0 45px rgba(45,212,164,.6)}
+    @keyframes countdown-pop{0%{transform:scale(.55);opacity:0}22%{transform:scale(1.08);opacity:1}72%{transform:scale(1);opacity:1}100%{transform:scale(.94);opacity:0}}
+    .score-card.score-bump{animation:score-bump .75s cubic-bezier(.2,.8,.2,1)}
+    @keyframes score-bump{0%,100%{transform:scale(1);filter:brightness(1)}35%{transform:scale(1.055);filter:brightness(1.65);box-shadow:0 0 45px var(--team-glow,rgba(255,255,255,.35))}}
+    .score-card.score-red{--team-glow:rgba(255,80,100,.5)}.score-card.score-blue{--team-glow:rgba(65,145,255,.5)}
+    .score-gain{position:fixed;z-index:1001;left:50%;top:47%;transform:translate(-50%,-50%);font:900 clamp(48px,10vw,112px)/1 "Space Grotesk",sans-serif;letter-spacing:-.04em;opacity:0;pointer-events:none;text-shadow:0 5px 25px rgba(0,0,0,.5)}
+    .score-gain.red{color:#ff737b}.score-gain.blue{color:#68aaff}.score-gain.active{animation:gain-float 1.35s ease-out both}
+    @keyframes gain-float{0%{opacity:0;transform:translate(-50%,15%) scale(.65)}18%{opacity:1;transform:translate(-50%,-8%) scale(1.08)}72%{opacity:1;transform:translate(-50%,-65%) scale(1)}100%{opacity:0;transform:translate(-50%,-105%) scale(.94)}}
     /* Tijdens de tekenronde krijgen beide tekeningen de beschikbare schermruimte. */
     .score-drawing-section{min-height:0;display:flex;flex-direction:column;margin:0;padding:clamp(10px,1.5vh,18px);overflow:hidden}
     .score-drawing-heading{flex:none;margin:0 0 clamp(8px,1vh,14px);text-align:center}
@@ -107,6 +122,8 @@
 </head>
 <body class="host-body score-page">
   <div class="ambient ambient-red"></div><div class="ambient ambient-blue"></div>
+  <div class="show-overlay" id="show-countdown" aria-hidden="true"><div class="countdown-content"><div class="countdown-kicker">MAAK JE KLAAR</div><div class="countdown-number" id="countdown-number">3</div></div></div>
+  <div class="score-gain" id="score-gain" aria-hidden="true"></div>
   <div class="app-shell host-shell score-shell">
     <header class="topbar">
       <a class="brand" href="/host" aria-label="Quiz Night start"><span class="brand-mark">Q</span><span><strong>QUIZ</strong><small>LIVE SCOREBORD</small></span></a>
@@ -142,6 +159,45 @@
     const $ = id => document.getElementById(id);
     const topicsEl = $('score-topics');
     let lastState = null;
+    let lastEventId = null;
+    let countdownTimer = null;
+    let gainTimer = null;
+    function startCountdown() {
+      const overlay = $('show-countdown');
+      const number = $('countdown-number');
+      const sequence = ['3', '2', '1', 'START!'];
+      let index = 0;
+      clearTimeout(countdownTimer);
+      function showNext() {
+        number.textContent = sequence[index];
+        number.classList.toggle('go', index === 3);
+        overlay.classList.remove('active');
+        void overlay.offsetWidth;
+        overlay.classList.add('active');
+        index += 1;
+        if (index < sequence.length) countdownTimer = setTimeout(showNext, 850);
+        else countdownTimer = setTimeout(() => overlay.classList.remove('active'), 850);
+      }
+      showNext();
+    }
+    function showScoreGain(team, amount) {
+      if (!team || !amount) return;
+      const card = document.querySelector(team === 'red' ? '.score-card.score-red' : '.score-card.score-blue');
+      const gain = $('score-gain');
+      card?.classList.remove('score-bump');
+      void card?.offsetWidth;
+      card?.classList.add('score-bump');
+      gain.textContent = `${team === 'red' ? 'ROOD' : 'BLAUW'} +${amount}`;
+      gain.className = `score-gain ${team} active`;
+      clearTimeout(gainTimer);
+      gainTimer = setTimeout(() => { gain.className = `score-gain ${team}`; }, 1450);
+    }
+    function handleShowEvents(state) {
+      const event = state.lastEvent;
+      if (!event?.id || event.id === lastEventId) return;
+      if (lastEventId !== null && ['question-started', 'drawing-started', 'flappy-started'].includes(event.type)) startCountdown();
+      lastEventId = event.id;
+    }
     function renderFlappy(state) {
       const round = state.flappyRound;
       const visible = Boolean(round && (state.selectedTopicType === 'flappy' || ['flappy','flappy-review','flappy-judged'].includes(state.status) || ((state.status === 'lobby' || state.status === 'finished') && state.topicResults?.['flappy-run'])));
@@ -185,7 +241,15 @@
       }
     }
     function render(state) {
+      const previous = lastState;
       lastState = state;
+      if (previous) {
+        const redGain = (state.scores?.red || 0) - (previous.scores?.red || 0);
+        const blueGain = (state.scores?.blue || 0) - (previous.scores?.blue || 0);
+        if (redGain > 0) showScoreGain('red', redGain);
+        if (blueGain > 0) showScoreGain('blue', blueGain);
+      }
+      handleShowEvents(state);
       $('score-red').textContent = state.scores.red;
       $('score-blue').textContent = state.scores.blue;
       $('topic-count').textContent = `${state.completedTopics.length} / ${state.topics.length} GESPEELD`;
