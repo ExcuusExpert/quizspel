@@ -10,7 +10,10 @@ const els = {
   buzzerPanel: $("buzzer-panel"), drawingPanel: $("drawing-panel"), drawingRoundLabel: $("drawing-round-label"),
   drawingPrompt: $("drawing-prompt"), drawingStatus: $("drawing-phone-status"), drawingTimer: $("drawing-timer"),
   drawingCanvas: $("phone-drawing-canvas"), undoDrawing: $("drawing-undo"), clearDrawing: $("drawing-clear"),
-  footerInstruction: $("phone-footer-instruction")
+  footerInstruction: $("phone-footer-instruction"),
+  flappyPanel: $("flappy-panel"), flappyCanvas: $("flappy-canvas"), flappyStart: $("flappy-start"),
+  flappyAttempt: $("flappy-attempt-label"), flappyDistance: $("flappy-distance"),
+  flappyInstruction: $("flappy-instruction"), flappyBest: $("flappy-best")
 };
 
 let socket = null;
@@ -24,6 +27,16 @@ let drawingRoundIndex = null;
 let lastServerDrawingAt = 0;
 let timerInterval = null;
 let finalDrawingSent = false;
+let flappyRunning = false;
+let flappyEnded = false;
+let flappyBirdY = 250;
+let flappyVelocity = 0;
+let flappyPipes = [];
+let flappyDistance = 0;
+let flappyLastFrame = 0;
+let flappyAnimation = 0;
+let flappyLastAttemptCount = -1;
+let flappyLastProgressSent = 0;
 
 function setConnection(online) {
   els.liveDot.classList.toggle("online", online);
@@ -118,6 +131,82 @@ function syncDrawingFromState(state) {
   }
 }
 
+function flappyDraw() {
+  const canvas = els.flappyCanvas;
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width, h = canvas.height;
+  const sky = ctx.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, "#80d5ff"); sky.addColorStop(1, "#e5f8ff");
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = "rgba(255,255,255,.55)";
+  for (let i=0;i<4;i++){const x=((i*103 - flappyDistance*1.4)%(w+70)+w+70)%(w+70)-30;ctx.beginPath();ctx.arc(x,70+i*48,17,0,Math.PI*2);ctx.arc(x+18,72+i*48,13,0,Math.PI*2);ctx.fill();}
+  const speed = 2.2 + Math.min(4.5, flappyDistance/180);
+  for (const pipe of flappyPipes) {
+    ctx.fillStyle="#25a66a"; ctx.fillRect(pipe.x,0,48,pipe.gapY-72); ctx.fillRect(pipe.x,pipe.gapY+72,48,h-pipe.gapY-72);
+    ctx.fillStyle="#168653"; ctx.fillRect(pipe.x-5,pipe.gapY-82,58,10); ctx.fillRect(pipe.x-5,pipe.gapY+72,58,10);
+  }
+  ctx.fillStyle="#f7c948";ctx.beginPath();ctx.arc(95,flappyBirdY,15,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(101,flappyBirdY-5,5,0,Math.PI*2);ctx.fill();ctx.fillStyle="#172033";ctx.beginPath();ctx.arc(103,flappyBirdY-5,2,0,Math.PI*2);ctx.fill();ctx.fillStyle="#f28b35";ctx.beginPath();ctx.moveTo(108,flappyBirdY);ctx.lineTo(123,flappyBirdY+5);ctx.lineTo(108,flappyBirdY+9);ctx.fill();
+  ctx.fillStyle="#4b9b57";ctx.fillRect(0,h-22,w,22);
+  if (!flappyRunning && !flappyEnded) {ctx.fillStyle="rgba(10,25,42,.72)";ctx.fillRect(25,190,w-50,90);ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="bold 18px sans-serif";ctx.fillText("KLAAR VOOR DE START?",w/2,225);ctx.font="14px sans-serif";ctx.fillText("Tik op START en vlieg!",w/2,251);}
+  if (flappyEnded) {ctx.fillStyle="rgba(10,25,42,.76)";ctx.fillRect(25,190,w-50,90);ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="bold 22px sans-serif";ctx.fillText("POGING AFGELOPEN",w/2,228);ctx.font="15px sans-serif";ctx.fillText(`${Math.floor(flappyDistance)} meter`,w/2,253);}
+}
+function startFlappyAttempt() {
+  if (!currentState || currentState.status !== "flappy" || flappyRunning) return;
+  const attempts = currentState.flappyRound?.attempts?.[team] || [];
+  if (attempts.length >= 3) return;
+  flappyRunning = true; flappyEnded = false; flappyBirdY = 250; flappyVelocity = 0; flappyPipes = []; flappyDistance = 0; flappyLastFrame = 0;
+  els.flappyStart.classList.add("hidden");
+  els.flappyInstruction.textContent = "Tik om omhoog te vliegen!";
+  flappyAnimation = requestAnimationFrame(flappyFrame);
+}
+function flap() { if (flappyRunning) flappyVelocity = -5.2; }
+function finishFlappy() {
+  if (!flappyRunning) return;
+  flappyRunning = false; flappyEnded = true; cancelAnimationFrame(flappyAnimation);
+  const distance = Math.floor(flappyDistance);
+  els.flappyDistance.textContent = `${distance} m`;
+  els.flappyInstruction.textContent = "Poging klaar! Je afstand is opgeslagen.";
+  if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({type:"action",action:"flappy-result",payload:{distance}}));
+  flappyDraw();
+}
+function flappyFrame(now) {
+  if (!flappyRunning) return;
+  const dt = Math.min(2, (now - (flappyLastFrame || now)) / 16.67); flappyLastFrame = now;
+  const speed = 2.2 + Math.min(4.5, flappyDistance/180);
+  flappyDistance += speed * dt * .75;
+  if (now - flappyLastProgressSent > 450 && socket?.readyState === WebSocket.OPEN) {
+    flappyLastProgressSent = now;
+    socket.send(JSON.stringify({ type: "action", action: "flappy-progress", payload: { distance: Math.floor(flappyDistance) } }));
+  }
+  flappyVelocity += .27 * dt; flappyBirdY += flappyVelocity * dt;
+  if (!flappyPipes.length || flappyPipes[flappyPipes.length-1].x < 185) flappyPipes.push({x:390,gapY:115+Math.random()*245});
+  for (const pipe of flappyPipes) pipe.x -= speed * dt;
+  flappyPipes = flappyPipes.filter(pipe=>pipe.x>-60);
+  const hit = flappyBirdY < 12 || flappyBirdY > 478 || flappyPipes.some(pipe=>95+15>pipe.x-2 && 95-15<pipe.x+48 && (flappyBirdY<pipe.gapY-70 || flappyBirdY>pipe.gapY+70));
+  flappyDraw();
+  if (hit) finishFlappy(); else flappyAnimation = requestAnimationFrame(flappyFrame);
+}
+function renderFlappy(state) {
+  const panelVisible = state.selectedTopicType === "flappy" && ["ready","flappy","flappy-review","flappy-judged"].includes(state.status);
+  els.flappyPanel.classList.toggle("hidden", !panelVisible);
+  if (!panelVisible) return;
+  const attempts = state.flappyRound?.attempts?.[team] || [];
+  const best = state.flappyRound?.best?.[team] || 0;
+  els.flappyAttempt.textContent = `POGING ${Math.min(3, attempts.length + 1)} / 3`;
+  els.flappyBest.textContent = `Beste afstand: ${best} m · ${attempts.length}/3 pogingen gebruikt`;
+  if (state.status === "ready") { els.flappyInstruction.textContent = "De host start zo de challenge."; els.flappyStart.textContent = "WACHT OP START"; els.flappyStart.disabled = true; }
+  else if (state.status === "flappy") {
+    if (attempts.length !== flappyLastAttemptCount) { flappyLastAttemptCount = attempts.length; flappyRunning = false; flappyEnded = false; cancelAnimationFrame(flappyAnimation); flappyDistance = 0; flappyBirdY=250; flappyPipes=[]; flappyDraw(); }
+    if (attempts.length >= 3) { els.flappyInstruction.textContent = "Alle 3 pogingen zijn gedaan. Wacht op het andere team."; els.flappyStart.classList.add("hidden"); }
+    else if (!flappyRunning && !flappyEnded) { els.flappyStart.classList.remove("hidden"); els.flappyStart.disabled = false; els.flappyStart.textContent = `START POGING ${attempts.length+1}`; els.flappyDistance.textContent = "0 m"; }
+  } else {
+    flappyRunning = false; cancelAnimationFrame(flappyAnimation); els.flappyStart.classList.add("hidden");
+    els.flappyInstruction.textContent = state.status === "flappy-review" ? "De scores zijn binnen! De host kiest de winnaar." : (state.flappyRound?.winner === team ? "Jullie winnen 5 punten!" : "De Flappy Challenge is afgerond.");
+    els.flappyDistance.textContent = `${best} m`;
+  }
+  flappyDraw();
+}
+
 function render(state) {
   const newEvent = state.lastEvent?.id && state.lastEvent.id !== lastEventId;
   if (newEvent && lastEventId !== null && state.lastEvent.type === "buzzed" && state.lastEvent.team === team) {
@@ -128,9 +217,11 @@ function render(state) {
   localPressed = state.status === "buzzed";
   const online = socket?.readyState === WebSocket.OPEN;
   const drawingMode = state.selectedTopicType === "drawing" && ["ready", "drawing", "drawing-review", "drawing-judged"].includes(state.status);
-  els.buzzerPanel.classList.toggle("hidden", drawingMode);
+  const flappyMode = state.selectedTopicType === "flappy" && ["ready", "flappy", "flappy-review", "flappy-judged"].includes(state.status);
+  els.buzzerPanel.classList.toggle("hidden", drawingMode || flappyMode);
   els.drawingPanel.classList.toggle("hidden", !drawingMode);
-  els.footerInstruction.textContent = drawingMode ? "5 OPDRACHTEN · 40 SECONDEN" : "ÉÉN DRUK · ÉÉN KANS";
+  els.footerInstruction.textContent = drawingMode ? "5 OPDRACHTEN · 40 SECONDEN" : flappyMode ? "3 POGINGEN · VERZAMEL METERS" : "ÉÉN DRUK · ÉÉN KANS";
+  renderFlappy(state);
 
   if (!online) {
     setConnection(false);
@@ -288,4 +379,6 @@ els.clearDrawing.addEventListener("click", () => {
 
 paintDrawing(els.drawingCanvas, { strokes: [] });
 timerInterval = setInterval(updateDrawingTimer, 200);
+els.flappyStart?.addEventListener("click", startFlappyAttempt);
+els.flappyCanvas?.addEventListener("pointerdown", (event) => { if (!flappyRunning) return; event.preventDefault(); flap(); });
 connect();

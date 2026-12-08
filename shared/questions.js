@@ -108,16 +108,10 @@ export const TOPICS = [
     ]
   },
   {
-    id: "oud-en-nieuw",
-    title: "Oud en nieuw",
-    icon: "🎆",
-    questions: [
-      { q: "Welke kalender bepaalt dat 1 januari het begin van het nieuwe jaar is in Nederland?", a: "De gregoriaanse kalender." },
-      { q: "Hoeveel druiven eten veel mensen in Spanje traditioneel bij de twaalf klokslagen om middernacht?", a: "Twaalf druiven." },
-      { q: "Hoe heet de laatste dag van het jaar?", a: "Oudejaarsdag (31 december)." },
-      { q: "Bij welke Nederlandse badplaats wordt de beroemde grote nieuwjaarsduik gehouden?", a: "Scheveningen." },
-      { q: "Welke maandnaam betekent letterlijk ongeveer 'de tiende maand', omdat hij oorspronkelijk de tiende maand van het Romeinse jaar was?", a: "December." }
-    ]
+    id: "flappy-run",
+    title: "Flappy Challenge",
+    icon: "🐤",
+    type: "flappy"
   },
   {
     id: "21e-eeuw",

@@ -46,6 +46,16 @@
     .score-drawing-heading{flex:none;margin:0 0 clamp(8px,1vh,14px);text-align:center}
     .score-drawing-heading h2{margin:5px 0;font:700 clamp(19px,2.5vw,32px)/1.08 "Space Grotesk",sans-serif}
     .score-drawing-heading p{margin:0;color:#9da9bd;font-size:clamp(10px,.95vw,13px)}
+    .flappy-score-grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,26px);align-items:center}
+    .flappy-score-card{min-width:0;border:1px solid var(--line);border-radius:20px;padding:clamp(16px,2.4vw,32px);background:var(--panel);display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.3vh,16px)}
+    .flappy-score-card>span{font-size:clamp(11px,1.1vw,16px);font-weight:900;letter-spacing:2px}
+    .flappy-score-card strong{font:700 clamp(54px,8vw,112px)/1 "Space Grotesk",sans-serif;color:white}
+    .flappy-score-card small{font-size:clamp(11px,1vw,15px);color:#aab7ca}
+    .flappy-score-red>span{color:#ff737b}.flappy-score-blue>span{color:#68aaff}
+    .flappy-score-track{height:13px;width:100%;border-radius:20px;background:#273246;overflow:hidden}
+    .flappy-score-track i{display:block;height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#ff5865,#ff9b72);transition:width .25s}
+    .flappy-score-blue .flappy-score-track i{background:linear-gradient(90deg,#3988ff,#65d0ff)}
+    .flappy-score-footer{text-align:center;color:#c5cede;font-size:clamp(12px,1.1vw,16px);font-weight:700}
     .score-drawing-grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1.4vw,18px)}
     .score-drawing-card{display:flex;flex-direction:column;min-width:0;min-height:0;padding:clamp(8px,1vw,13px);overflow:hidden}
     .score-drawing-team{flex:none;margin:0 0 8px;font-size:clamp(9px,.85vw,12px)}
@@ -69,6 +79,7 @@
       .score-topics{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
     }
     @media(max-width:620px){
+      .flappy-score-card{padding:10px;gap:8px}.flappy-score-card strong{font-size:42px}.flappy-score-track{height:8px}
       .score-shell{width:calc(100% - 24px);gap:7px;padding:8px 0}
       .score-shell .scoreboard{grid-template-columns:1fr 30px 1fr;gap:5px}
       .score-shell .score-card{min-height:75px;padding:9px 10px}
@@ -108,6 +119,14 @@
       <article class="score-card score-blue"><div class="score-team"><span class="team-dot"></span><span>TEAM BLAUW</span></div><div class="score-value" id="score-blue">0</div><div class="score-caption">PUNTEN</div></article>
     </section>
     <div class="score-status" id="score-status">Spel wordt geladen…</div>
+    <section class="score-drawing-section hidden" id="score-flappy-section">
+      <div class="score-drawing-heading"><div class="eyebrow">LIVE FLAPPY CHALLENGE</div><h2>🐤 WIE VLIEGT HET VERST?</h2><p id="score-flappy-status">Beide teams spelen drie pogingen.</p></div>
+      <div class="flappy-score-grid">
+        <article class="flappy-score-card flappy-score-red"><span>TEAM ROOD</span><strong id="score-flappy-red">0 m</strong><small id="score-flappy-red-attempts">0 / 3 pogingen</small><div class="flappy-score-track"><i id="score-flappy-red-bar"></i></div></article>
+        <article class="flappy-score-card flappy-score-blue"><span>TEAM BLAUW</span><strong id="score-flappy-blue">0 m</strong><small id="score-flappy-blue-attempts">0 / 3 pogingen</small><div class="flappy-score-track"><i id="score-flappy-blue-bar"></i></div></article>
+      </div>
+      <div class="flappy-score-footer" id="score-flappy-winner">Elke speler krijgt 3 pogingen. De beste afstand telt.</div>
+    </section>
     <section class="score-drawing-section hidden" id="score-drawing-section">
       <div class="score-drawing-heading"><div class="eyebrow">LIVE TEKENRONDE</div><h2 id="score-drawing-title">TEKENING 1 / 5 · EEN AAP</h2><p id="score-drawing-status">De teams zijn aan het tekenen…</p></div>
       <div class="score-drawing-grid">
@@ -123,6 +142,22 @@
     const $ = id => document.getElementById(id);
     const topicsEl = $('score-topics');
     let lastState = null;
+    function renderFlappy(state) {
+      const round = state.flappyRound;
+      const visible = Boolean(round && (state.selectedTopicType === 'flappy' || ['flappy','flappy-review','flappy-judged'].includes(state.status) || ((state.status === 'lobby' || state.status === 'finished') && state.topicResults?.['flappy-run'])));
+      $('score-flappy-section').classList.toggle('hidden', !visible);
+      if (!visible) return;
+      const red = Math.max(round.best?.red || 0, round.live?.red || 0), blue = Math.max(round.best?.blue || 0, round.live?.blue || 0);
+      $('score-flappy-red').textContent = `${red} m`; $('score-flappy-blue').textContent = `${blue} m`;
+      $('score-flappy-red-attempts').textContent = `${round.attempts?.red?.length || 0} / 3 pogingen`;
+      $('score-flappy-blue-attempts').textContent = `${round.attempts?.blue?.length || 0} / 3 pogingen`;
+      const max = Math.max(red, blue, 1);
+      $('score-flappy-red-bar').style.width = `${red/max*100}%`; $('score-flappy-blue-bar').style.width = `${blue/max*100}%`;
+      $('score-topic-section').classList.toggle('hidden', visible);
+      document.body.classList.toggle('score-drawing-mode', visible);
+      $('score-flappy-status').textContent = state.status === 'flappy' ? 'Afstanden worden live bijgewerkt · 3 pogingen per team' : state.status === 'flappy-review' ? 'Alle pogingen zijn voltooid · de host kiest de winnaar' : (round.winner === 'tie' ? 'Gelijkspel!' : `${round.winner === 'red' ? 'TEAM ROOD' : 'TEAM BLAUW'} WINT 5 PUNTEN!`);
+      $('score-flappy-winner').textContent = state.status === 'flappy-judged' ? (round.winner === 'tie' ? 'Gelijkspel · geen punten toegekend.' : `5 punten voor Team ${round.winner === 'red' ? 'Rood' : 'Blauw'}!`) : 'De beste afstand van de drie pogingen telt.';
+    }
     function renderDrawing(state) {
       const round = state.drawingRound;
       const visible = Boolean(round && (state.selectedTopicType === 'drawing' || ['drawing','drawing-review','drawing-judged'].includes(state.status) || ((state.status === 'lobby' || state.status === 'finished') && state.topicResults?.tekenen)));
@@ -159,6 +194,9 @@
       if (state.status === 'ready') status = `Volgend duel: <strong>${active}</strong> — spelers maken zich klaar.`;
       if (state.status === 'question') status = `LIVE VRAAG · <strong>${active}</strong> · Vraag ${state.questionIndex + 1} van ${state.questionTotal}`;
       if (state.status === 'buzzed') status = `<strong>⚡ ${state.buzzedBy === 'red' ? 'TEAM ROOD' : 'TEAM BLAUW'} heeft als eerste gedrukt!</strong> · ${active}`;
+      if (state.status === 'flappy') status = `🐤 FLAPPY CHALLENGE · ROOD ${state.flappyRound?.best?.red || 0} m — ${state.flappyRound?.best?.blue || 0} m BLAUW`;
+      if (state.status === 'flappy-review') status = '🏁 <strong>Alle pogingen voltooid!</strong> De host kiest de winnaar.';
+      if (state.status === 'flappy-judged') status = `<strong>FLAPPY CHALLENGE AFGEROND</strong> · ${state.flappyRound?.winner === 'tie' ? 'Gelijkspel' : `5 punten voor Team ${state.flappyRound?.winner === 'red' ? 'Rood' : 'Blauw'}`}`;
       if (state.status === 'drawing') status = `🎨 TEKENRONDE · <strong>${state.drawingRound?.prompt || 'De teams tekenen'}</strong> · ${Math.max(0, Math.ceil(((state.drawingRound?.deadlineAt || Date.now()) - Date.now()) / 1000))} seconden`;
       if (state.status === 'drawing-review') status = `🖼️ <strong>De tekeningen zijn binnen!</strong> De host bepaalt welke het meest lijkt.`;
       if (state.status === 'drawing-judged') status = `<strong>TEKENING BEOORDEELD</strong> · ${state.drawingRound?.winner === 'tie' ? 'Gelijkspel' : `Punt voor Team ${state.drawingRound?.winner === 'red' ? 'Rood' : 'Blauw'}`}`;
@@ -179,6 +217,7 @@
         topicsEl.append(item);
       }
       renderDrawing(state);
+      renderFlappy(state);
     }
     async function refresh() {
       try {

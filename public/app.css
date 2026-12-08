@@ -338,3 +338,15 @@ h1, h2, h3, p { margin-top: 0; }
   .drawing-phone-timer { min-width: 45px; height: 37px; font-size: 22px; }
   .drawing-phone-tip { font-size: 8px; }
 }
+
+/* Flappy Challenge */
+.flappy-phone-panel{width:100%;max-width:520px;margin:0 auto;padding:10px 0 16px;text-align:center}
+.flappy-phone-top{display:flex;justify-content:space-between;align-items:center;color:#dbe4f3;font-size:12px;font-weight:800;letter-spacing:1px}
+.flappy-phone-top strong{font:700 26px 'Space Grotesk',sans-serif;color:#fff}
+.flappy-phone-panel h1{font:700 25px 'Space Grotesk',sans-serif;margin:8px 0 3px}
+.flappy-phone-panel>p{color:#aab7ca;font-size:13px;margin:4px 0 10px}
+#flappy-canvas{display:block;width:min(100%,360px);height:auto;max-height:55vh;margin:0 auto;border:1px solid rgba(255,255,255,.16);border-radius:16px;background:#9bdcff;touch-action:manipulation}
+.flappy-start-button{width:min(100%,360px);margin:10px auto 0}
+.flappy-best{font-weight:700!important;color:#fff!important}
+.flappy-phone-panel{display:flex;flex:1;min-height:0;flex-direction:column;justify-content:center;gap:6px}
+.flappy-phone-panel #flappy-canvas{flex:1;min-height:0;max-height:53vh;object-fit:contain}

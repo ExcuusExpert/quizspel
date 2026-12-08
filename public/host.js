@@ -7,7 +7,7 @@ const els = {
   liveDot: $("host-live-dot"), connectionLabel: $("connection-label"), scoreRed: $("score-red"), scoreBlue: $("score-blue"),
   board: $("board-section"), topicGrid: $("topic-grid"), topicCount: $("topic-count"), ready: $("ready-section"),
   readyIcon: $("ready-icon"), readyTitle: $("ready-title"), readyInstruction: $("ready-instruction"), readyStageKicker: $("ready-stage-kicker"), readyRed: $("ready-red"), readyBlue: $("ready-blue"),
-  drawing: $("drawing-section"), drawingRoundLabel: $("host-drawing-round-label"), drawingCountdown: $("host-drawing-countdown"),
+  drawing: $("drawing-section"), flappy: $("flappy-host-section"), drawingRoundLabel: $("host-drawing-round-label"), drawingCountdown: $("host-drawing-countdown"),
   drawingPrompt: $("host-drawing-prompt"), drawingStatus: $("host-drawing-status"), redDrawingStatus: $("host-red-drawing-status"),
   blueDrawingStatus: $("host-blue-drawing-status"), hostDrawingRed: $("host-drawing-red"), hostDrawingBlue: $("host-drawing-blue"),
   drawingJudgeActions: $("drawing-judge-actions"), drawingNextActions: $("drawing-next-actions"), drawingWinnerResult: $("drawing-winner-result"),
@@ -16,6 +16,7 @@ const els = {
   questionTopicIcon: $("question-topic-icon"), questionText: $("question-text"), answerReveal: $("answer-reveal"), answerText: $("answer-text"),
   buzzerResult: $("buzzer-result"), buzzerTeamLabel: $("buzzer-team-label"), waitingBuzz: $("waiting-buzz"),
   questionActions: $("question-actions"), judgeActions: $("judge-actions"), duelPoints: $("duel-points"),
+  flappyStatus: $("host-flappy-status"), flappyInstruction: $("host-flappy-instruction"), flappyRed: $("host-flappy-red"), flappyBlue: $("host-flappy-blue"), flappyRedAttempts: $("host-flappy-red-attempts"), flappyBlueAttempts: $("host-flappy-blue-attempts"), flappyJudge: $("flappy-judge-actions"), flappyResultActions: $("flappy-result-actions"), flappyResultText: $("flappy-result-text"),
   finish: $("finish-section"), finishTitle: $("finish-title"), finishSubtitle: $("finish-subtitle"), finalRed: $("final-red"), finalBlue: $("final-blue"),
   toast: $("toast"), redStatus: $("red-connect-status"), blueStatus: $("blue-connect-status"), redJoinLink: $("red-join-link"), blueJoinLink: $("blue-join-link"),
   redQr: $("red-qr"), blueQr: $("blue-qr"),
@@ -97,11 +98,13 @@ function setStage(state) {
   const showReady = state.status === "ready";
   const showQuestion = state.status === "question" || state.status === "buzzed";
   const showDrawing = ["drawing", "drawing-review", "drawing-judged"].includes(state.status);
+  const showFlappy = ["flappy", "flappy-review", "flappy-judged"].includes(state.status);
   const showFinish = state.status === "finished";
   els.board.classList.toggle("hidden", !showBoard);
   els.ready.classList.toggle("hidden", !showReady);
   els.question.classList.toggle("hidden", !showQuestion);
   els.drawing.classList.toggle("hidden", !showDrawing);
+  els.flappy.classList.toggle("hidden", !showFlappy);
   els.finish.classList.toggle("hidden", !showFinish);
 }
 
@@ -164,11 +167,12 @@ function render(state) {
     els.readyIcon.textContent = state.selectedTopicIcon || "🎯";
     els.readyTitle.textContent = state.selectedTopicTitle || "Onderwerp";
     const isDrawing = state.selectedTopicType === "drawing";
+    const isFlappy = state.selectedTopicType === "flappy";
     els.readyInstruction.innerHTML = isDrawing
       ? "Beide teams tekenen op hun tablet. Jullie krijgen <strong>5 opdrachten</strong> en per tekening <strong>40 seconden</strong>."
-      : "Stuur beide <strong>1 speler</strong> naar voren voor het duel!";
-    els.readyStageKicker.textContent = isDrawing ? "NIEUWE TEKENRONDE" : "NIEUW DUEL";
-    $("start-duel-button").innerHTML = isDrawing ? "START TEKENRONDE <span>→</span>" : "START DUEL <span>→</span>";
+      : isFlappy ? "Beide teams spelen <strong>3 pogingen</strong> op hun telefoon. De verste afstand wint <strong>5 punten</strong>." : "Stuur beide <strong>1 speler</strong> naar voren voor het duel!";
+    els.readyStageKicker.textContent = isDrawing ? "NIEUWE TEKENRONDE" : isFlappy ? "NIEUWE FLAPPY CHALLENGE" : "NIEUW DUEL";
+    $("start-duel-button").innerHTML = isDrawing ? "START TEKENRONDE <span>→</span>" : isFlappy ? "START FLAPPY CHALLENGE <span>→</span>" : "START DUEL <span>→</span>";
   }
 
   if (["drawing", "drawing-review", "drawing-judged"].includes(state.status) && state.drawingRound) {
@@ -196,6 +200,19 @@ function render(state) {
     els.nextDrawingButton.innerHTML = round.promptIndex + 1 >= round.promptTotal
       ? "RONDE AFRONDEN <span>✓</span>"
       : "VOLGENDE TEKENING <span>→</span>";
+  }
+
+  if (["flappy", "flappy-review", "flappy-judged"].includes(state.status) && state.flappyRound) {
+    const round = state.flappyRound;
+    els.flappyRed.textContent = `${Math.max(round.best.red || 0, round.live?.red || 0)} m`;
+    els.flappyBlue.textContent = `${Math.max(round.best.blue || 0, round.live?.blue || 0)} m`;
+    els.flappyRedAttempts.textContent = `${round.attempts.red.length} / 3 pogingen`;
+    els.flappyBlueAttempts.textContent = `${round.attempts.blue.length} / 3 pogingen`;
+    els.flappyJudge.classList.toggle("hidden", state.status !== "flappy-review");
+    els.flappyResultActions.classList.toggle("hidden", state.status !== "flappy-judged");
+    els.flappyStatus.textContent = state.status === "flappy" ? "LIVE · SPELERS ZIJN AAN HET VLIEGEN" : state.status === "flappy-review" ? "ALLE POGINGEN VOLTOOID" : "UITSLAG";
+    els.flappyInstruction.textContent = state.status === "flappy" ? "De afstanden worden live bijgewerkt. Na drie pogingen per team verschijnt de beoordeling." : state.status === "flappy-review" ? "Beide teams hebben drie pogingen gedaan. Vergelijk de beste afstanden en kies de winnaar." : "De Flappy Challenge is afgerond.";
+    if (state.status === "flappy-judged") els.flappyResultText.textContent = round.winner === "tie" ? "Gelijkspel · geen punten toegekend." : `${round.winner === "red" ? "Team Rood" : "Team Blauw"} wint 5 punten!`;
   }
 
   if (state.status === "question" || state.status === "buzzed") {
@@ -245,6 +262,9 @@ function handleEvent(event) {
     "topic-cancelled": "Onderwerpkeuze geannuleerd.",
     "question-started": `Vraag ${event.questionIndex + 1} — buzzers vrijgegeven!`,
     "drawing-started": `Tekenopdracht ${event.promptIndex + 1}: ${event.prompt}`,
+    "flappy-started": "Flappy Challenge gestart! Beide teams hebben drie pogingen.",
+    "flappy-time-ended": "Alle pogingen zijn voltooid. Kies de winnaar voor vijf punten!",
+    "flappy-judged": event.winner === "tie" ? "Flappy Challenge eindigt gelijk." : `${event.winner === "red" ? "Team Rood" : "Team Blauw"} wint vijf punten!`,
     "drawing-time-ended": "Tijd is om! Bekijk de tekeningen op het scorebord.",
     "drawing-judged": event.winner === "tie" ? "De tekeningen eindigen gelijk." : `${event.winner === "red" ? "Team Rood" : "Team Blauw"} krijgt een punt voor de tekening!`,
     buzzed: `${teamName} was als eerste!`,
@@ -349,6 +369,10 @@ $("drawing-red-wins").addEventListener("click", () => sendAction("award-drawing"
 $("drawing-blue-wins").addEventListener("click", () => sendAction("award-drawing", { winner: "blue" }));
 $("drawing-tie").addEventListener("click", () => sendAction("award-drawing", { winner: "tie" }));
 $("next-drawing-button").addEventListener("click", () => sendAction("next-drawing"));
+$("flappy-red-wins").addEventListener("click", () => sendAction("award-flappy", { winner: "red" }));
+$("flappy-blue-wins").addEventListener("click", () => sendAction("award-flappy", { winner: "blue" }));
+$("flappy-tie").addEventListener("click", () => sendAction("award-flappy", { winner: "tie" }));
+$("finish-flappy-button").addEventListener("click", () => sendAction("finish-flappy"));
 $("light-normal-button").addEventListener("click", () => sendAction("set-light-mode", { mode: "normal" }));
 $("light-off-button").addEventListener("click", () => sendAction("set-light-mode", { mode: "off" }));
 

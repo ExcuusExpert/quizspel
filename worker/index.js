@@ -20,6 +20,7 @@ function freshGame() {
     answerShown: false,
     roundPoints: { red: 0, blue: 0 },
     drawingRound: null,
+    flappyRound: null,
     lastEvent: { id: crypto.randomUUID(), type: "new-game" },
     lightMode: "normal",
     createdAt: Date.now()
@@ -255,6 +256,12 @@ export class QuizRoom extends DurableObject {
     if (TEAM_ROLES.has(role) && message.action === "save-drawing") {
       await this.handleDrawingSave(role, message.payload || {});
     }
+    if (TEAM_ROLES.has(role) && message.action === "flappy-result") {
+      await this.handleFlappyResult(role, message.payload || {});
+    }
+    if (TEAM_ROLES.has(role) && message.action === "flappy-progress") {
+      await this.handleFlappyProgress(role, message.payload || {});
+    }
   }
 
   async webSocketClose(socket, code, reason) {
@@ -303,6 +310,7 @@ export class QuizRoom extends DurableObject {
       game.answerShown = false;
       game.roundPoints = { red: 0, blue: 0 };
       game.drawingRound = null;
+      game.flappyRound = null;
       this.event("topic-selected", { topicId: topic.id });
       await this.saveAndBroadcast();
       return;
@@ -317,6 +325,10 @@ export class QuizRoom extends DurableObject {
         game.drawingRound = this.makeDrawingRound(topic, 0);
         game.status = "drawing";
         this.event("drawing-started", { promptIndex: 0, prompt: game.drawingRound.prompt });
+      } else if (topic.type === "flappy") {
+        game.flappyRound = { attempts: { red: [], blue: [] }, best: { red: 0, blue: 0 }, live: { red: 0, blue: 0 }, lastProgressAt: { red: 0, blue: 0 }, winner: null };
+        game.status = "flappy";
+        this.event("flappy-started");
       } else {
         game.status = "question";
         this.event("question-started", { questionIndex: game.questionIndex });
@@ -379,6 +391,36 @@ export class QuizRoom extends DurableObject {
       return;
     }
 
+    if (action === "award-flappy") {
+      if (game.status !== "flappy-review" || !game.flappyRound || game.flappyRound.winner) return;
+      const winner = ["red", "blue", "tie"].includes(payload.winner) ? payload.winner : null;
+      if (!winner) return;
+      if (winner === "red" || winner === "blue") game.scores[winner] += 5;
+      game.flappyRound.winner = winner;
+      const topic = getTopic(game.selectedTopicId);
+      if (topic) {
+        game.topicResults[topic.id] = { winner, points: { red: winner === "red" ? 5 : 0, blue: winner === "blue" ? 5 : 0 }, best: { ...game.flappyRound.best } };
+        game.completedTopics.push(topic.id);
+      }
+      game.status = "flappy-judged";
+      this.event("flappy-judged", { winner, best: { ...game.flappyRound.best } });
+      await this.saveAndBroadcast();
+      return;
+    }
+
+    if (action === "finish-flappy") {
+      if (game.status !== "flappy-judged") return;
+      const overallWinner = game.scores.red > game.scores.blue ? "red" : game.scores.blue > game.scores.red ? "blue" : "tie";
+      game.status = game.completedTopics.length === TOPICS.length ? "finished" : "lobby";
+      game.selectedTopicId = null;
+      game.questionIndex = 0;
+      game.buzzedBy = null;
+      game.answerShown = false;
+      this.event(game.status === "finished" ? "game-finished" : "topic-finished", { topicId: "flappy-run", overallWinner });
+      await this.saveAndBroadcast();
+      return;
+    }
+
     if (action === "award-drawing") {
       if (game.status !== "drawing-review" || !game.drawingRound || game.drawingRound.winner) return;
       const winner = ["red", "blue", "tie"].includes(payload.winner) ? payload.winner : null;
@@ -426,6 +468,42 @@ export class QuizRoom extends DurableObject {
       await this.saveAndBroadcast();
       return;
     }
+  }
+
+  async handleFlappyProgress(role, payload) {
+    const round = this.game.flappyRound;
+    if (!round || this.game.status !== "flappy" || round.attempts[role].length >= 3) return;
+    const now = Date.now();
+    if (now - (round.lastProgressAt?.[role] || 0) < 350) return;
+    round.lastProgressAt[role] = now;
+    round.live[role] = Math.max(0, Math.min(100000, Math.floor(Number(payload.distance) || 0)));
+    await this.ctx.storage.put("game", this.game);
+    this.broadcastState();
+  }
+
+  async handleFlappyResult(role, payload) {
+    const round = this.game.flappyRound;
+    if (!round || this.game.status !== "flappy" || round.attempts[role].length >= 3) return;
+    const distance = Math.max(0, Math.min(100000, Math.floor(Number(payload.distance) || 0)));
+    round.attempts[role].push(distance);
+    round.best[role] = Math.max(...round.attempts[role]);
+    round.live[role] = distance;
+    const complete = round.attempts.red.length >= 3 && round.attempts.blue.length >= 3;
+    if (complete) {
+      const winner = round.best.red > round.best.blue ? "red" : round.best.blue > round.best.red ? "blue" : "tie";
+      round.winner = winner;
+      if (winner === "red" || winner === "blue") this.game.scores[winner] += 5;
+      const topic = getTopic(this.game.selectedTopicId);
+      if (topic) {
+        this.game.topicResults[topic.id] = { winner, points: { red: winner === "red" ? 5 : 0, blue: winner === "blue" ? 5 : 0 }, best: { ...round.best } };
+        if (!this.game.completedTopics.includes(topic.id)) this.game.completedTopics.push(topic.id);
+      }
+      this.game.status = "flappy-judged";
+      this.event("flappy-judged", { winner, best: { ...round.best } });
+    } else {
+      this.event("flappy-progress", { team: role, attempt: round.attempts[role].length, distance, best: round.best[role] });
+    }
+    await this.saveAndBroadcast();
   }
 
   makeDrawingRound(topic, promptIndex) {
@@ -630,6 +708,7 @@ export class QuizRoom extends DurableObject {
       selectedTopicTitle: topic?.title || null,
       selectedTopicIcon: topic?.icon || null,
       selectedTopicType: topic?.type || "quiz",
+      flappyRound: game.flappyRound ? { attempts: game.flappyRound.attempts, best: game.flappyRound.best, live: game.flappyRound.live || { red: 0, blue: 0 }, winner: game.flappyRound.winner } : null,
       drawingRound: game.drawingRound ? {
         ...game.drawingRound,
         drawings: game.status === "drawing"

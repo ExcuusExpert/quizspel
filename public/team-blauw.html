@@ -38,6 +38,14 @@
       </div>
       <p class="drawing-phone-tip">Teken met je vinger op het witte vlak.</p>
     </section>
+    <section class="flappy-phone-panel hidden" id="flappy-panel">
+      <div class="flappy-phone-top"><span id="flappy-attempt-label">POGING 1 / 3</span><strong id="flappy-distance">0 m</strong></div>
+      <h1>Flappy Challenge</h1>
+      <p id="flappy-instruction">Tik op het scherm om te vliegen en ontwijk de buizen!</p>
+      <canvas id="flappy-canvas" width="360" height="520" aria-label="Flappy spel"></canvas>
+      <button class="button button-primary flappy-start-button" id="flappy-start" type="button">START POGING 1</button>
+      <p class="flappy-best" id="flappy-best">Beste afstand: 0 m</p>
+    </section>
     <footer class="phone-footer"><span>TEAM BLAUW</span><span id="phone-footer-instruction">ÉÉN DRUK · ÉÉN KANS</span></footer>
   </main>
   <script type="module" src="/phone.js"></script>
