@@ -4,10 +4,13 @@ Een live quizspel met drie schermen: één hostscherm en twee telefoons als buzz
 
 ## Wat zit erin?
 
-- `/host` — hostscherm met scorebord, 12 categorieën, duelbesturing, antwoord onthullen en eindscherm.
-- `/team-rood` — rode telefoonbuzzer.
-- `/team-blauw` — blauwe telefoonbuzzer.
-- 60 ingebouwde Nederlandstalige quizvragen (12 onderwerpen × 5 vragen).
+- `/host` — hostscherm met 12 onderdelen, duelbesturing, tekenronde en beoordeling.
+- `/score` — live scorebord met de tekeningen na afloop van elke tekenopdracht.
+- `/team-rood` — tablet/telefoon voor Team Rood: buzzer of tekenveld.
+- `/team-blauw` — tablet/telefoon voor Team Blauw: buzzer of tekenveld.
+- 55 ingebouwde Nederlandstalige quizvragen (11 quizonderwerpen × 5 vragen).
+- 1 tekenronde met 5 opdrachten; beide teams tekenen 40 seconden op hun tablet.
+- Tekeningen verschijnen na afloop op `/score`; de host kiest op `/host` de winnaar per opdracht.
 - Realtime WebSockets via een SQLite-backed Durable Object.
 - Server bepaalt de eerste buzzer; de tweede druk wordt genegeerd.
 - Goed antwoord: punt voor het drukkende team. Fout antwoord: punt voor het andere team.
@@ -79,12 +82,12 @@ Koppel in Cloudflare bij **Workers & Pages → quizspel-live → Settings → Do
 ## Spelregels in deze build
 
 1. De host kiest één nog niet gespeeld onderwerp. De vragen blijven verborgen.
-2. Beide spelers nemen plaats; telefoons blijven geblokkeerd.
-3. De host start het duel; vraag 1 verschijnt en beide buzzers worden actief.
-4. Zodra een telefoon als eerste drukt, vergrendelt de server beide buzzers.
-5. De host kan het antwoord tonen en kiest Goed, Fout of Buzzer resetten. Er is ook een optie om zonder punten over te slaan.
-6. Na vijf vragen wordt het onderwerp automatisch gemarkeerd als gespeeld.
-7. Na alle twaalf onderwerpen verschijnt de eindstand.
+2. Bij een quizonderwerp start de host een duel; de eerste vraag verschijnt en beide buzzers worden actief.
+3. Zodra een telefoon als eerste drukt, vergrendelt de server beide buzzers. De host kan het antwoord tonen en kiest Goed, Fout, Buzzer resetten of overslaan.
+4. Na vijf vragen wordt het quizonderwerp automatisch gemarkeerd als gespeeld.
+5. Bij de tekenronde krijgen beide teams dezelfde opdracht en 40 seconden om op hun tablet te tekenen.
+6. Na de timer verschijnen de tekeningen op `/score`. De host kiest op `/host` Team Rood, Team Blauw of gelijkspel; een team krijgt bij winst één punt.
+7. Na vijf tekenopdrachten is de tekenronde afgerond. Na alle twaalf onderdelen verschijnt de eindstand.
 
 ## Technische keuzes
 

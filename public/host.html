@@ -66,12 +66,12 @@
       </section>
 
       <section class="duel-section hidden" id="ready-section">
-        <div class="stage-topline"><span class="stage-kicker">NIEUW DUEL</span><span class="stage-counter">MAAK JE KLAAR</span></div>
+        <div class="stage-topline"><span class="stage-kicker" id="ready-stage-kicker">NIEUW DUEL</span><span class="stage-counter">MAAK JE KLAAR</span></div>
         <div class="duel-ready-card">
           <div class="topic-emblem" id="ready-icon">🚴</div>
           <div class="eyebrow">HET GEKOZEN ONDERWERP</div>
           <h1 id="ready-title">Fietsen</h1>
-          <p class="ready-instruction">Stuur beide <strong>1 speler</strong> naar voren voor het duel!</p>
+          <p class="ready-instruction" id="ready-instruction">Stuur beide <strong>1 speler</strong> naar voren voor het duel!</p>
           <div class="player-readiness">
             <div class="readiness-team red-readiness"><span class="team-dot"></span><span>Team Rood</span><b id="ready-red">Wacht op telefoon</b></div>
             <div class="readiness-team blue-readiness"><span class="team-dot"></span><span>Team Blauw</span><b id="ready-blue">Wacht op telefoon</b></div>
@@ -106,6 +106,37 @@
         <div class="duel-footer"><span id="duel-points">DUELSCORE · ROOD 0 — 0 BLAUW</span><span>DEZELFDE SPELERS · 5 VRAGEN</span></div>
       </section>
 
+
+      <section class="drawing-host-section hidden" id="drawing-section">
+        <div class="stage-topline"><span class="stage-kicker" id="host-drawing-round-label">TEKENRONDE · TEKENING 1 / 5</span><span class="stage-counter" id="host-drawing-countdown">40 SECONDEN</span></div>
+        <div class="drawing-host-card">
+          <div class="eyebrow">TEKEN DEZE OPDRACHT</div>
+          <h1 id="host-drawing-prompt">Een aap</h1>
+          <p class="drawing-host-status" id="host-drawing-status">Beide teams tekenen op hun tablet.</p>
+          <div class="drawing-host-submissions">
+            <div class="drawing-submission red-submission"><span class="team-dot"></span> ROOD <strong id="host-red-drawing-status">Tekent…</strong></div>
+            <div class="drawing-submission blue-submission"><span class="team-dot"></span> BLAUW <strong id="host-blue-drawing-status">Tekent…</strong></div>
+          </div>
+          <div class="drawing-host-previews">
+            <article class="drawing-host-preview"><h3>TEAM ROOD</h3><canvas id="host-drawing-red" width="560" height="400" aria-label="Tekening van Team Rood"></canvas></article>
+            <article class="drawing-host-preview"><h3>TEAM BLAUW</h3><canvas id="host-drawing-blue" width="560" height="400" aria-label="Tekening van Team Blauw"></canvas></article>
+          </div>
+          <div class="drawing-judge-actions hidden" id="drawing-judge-actions">
+            <p>Welke tekening lijkt het meest op de opdracht?</p>
+            <div class="drawing-award-buttons">
+              <button class="button button-correct" id="drawing-red-wins" type="button">TEAM ROOD WINT · +1</button>
+              <button class="button button-outline" id="drawing-blue-wins" type="button">TEAM BLAUW WINT · +1</button>
+              <button class="button button-quiet" id="drawing-tie" type="button">GELIJKSPEL</button>
+            </div>
+          </div>
+          <div class="drawing-next-actions hidden" id="drawing-next-actions">
+            <div class="drawing-winner-result" id="drawing-winner-result">Punt toegekend.</div>
+            <button class="button button-primary button-start" id="next-drawing-button" type="button">VOLGENDE TEKENING <span>→</span></button>
+          </div>
+        </div>
+        <div class="duel-footer"><span id="drawing-round-points">TEKENRONDE · ROOD 0 — 0 BLAUW</span><span>5 TEKENINGEN · 40 SECONDEN PER TEKENING</span></div>
+      </section>
+
       <section class="finish-section hidden" id="finish-section">
         <div class="finish-confetti" aria-hidden="true">✦　✧　✦　✧　✦</div>
         <div class="eyebrow">QUIZ NIGHT · GAME OVER</div>
@@ -116,7 +147,7 @@
           <div class="final-score red-final"><span>TEAM ROOD</span><strong id="final-red">0</strong></div>
           <div class="final-score blue-final"><span>TEAM BLAUW</span><strong id="final-blue">0</strong></div>
         </div>
-        <p class="finish-footnote">Alle 12 onderwerpen zijn gespeeld · 60 vragen</p>
+        <p class="finish-footnote">Alle 12 onderdelen zijn gespeeld</p>
         <button class="button button-primary button-start" id="play-again-button" type="button">SPEEL OPNIEUW <span>↻</span></button>
       </section>
     </main>

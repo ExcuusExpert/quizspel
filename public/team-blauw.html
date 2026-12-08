@@ -13,18 +13,32 @@
 <body class="phone-body team-blue" data-team="blue">
   <main class="phone-screen">
     <header class="phone-header">
-      <a class="brand phone-brand" href="/host"><span class="brand-mark">Q<span>!</span></span><span><strong>QUIZ NIGHT</strong><small>LIVE BUZZER</small></span></a>
+      <a class="brand phone-brand" href="/host"><span class="brand-mark">Q<span>!</span></span><span><strong>QUIZ NIGHT</strong><small>LIVE QUIZ</small></span></a>
       <div class="phone-connection"><span class="live-dot" id="phone-live-dot"></span><span id="phone-connection-label">Verbinden…</span></div>
     </header>
     <div class="phone-team-name"><span class="team-dot"></span> TEAM BLAUW</div>
-    <section class="phone-buzzer-wrap">
+    <section class="phone-buzzer-wrap" id="buzzer-panel">
       <div class="phone-status" id="phone-status">Wacht op nieuw onderwerp...</div>
-      <button class="buzzer-button" id="buzzer-button" type="button" disabled aria-label="Team Blauw buzzer">
+      <button class="buzzer-button" id="buzzer-button" type="button" disabled aria-label="Team BLAUW buzzer">
         <span class="buzzer-inner"><span class="buzzer-icon">⚡</span><strong id="buzzer-label">WACHT</strong><small id="buzzer-subtitle">OP HET SPELBORD</small></span>
       </button>
       <div class="phone-helper" id="phone-helper">Je buzzer wordt automatisch geactiveerd zodra de host de vraag start.</div>
     </section>
-    <footer class="phone-footer"><span>TEAM BLAUW</span><span>ÉÉN DRUK · ÉÉN KANS</span></footer>
+    <section class="phone-drawing-wrap hidden" id="drawing-panel">
+      <div class="drawing-phone-heading">
+        <span class="drawing-round-label" id="drawing-round-label">TEKENRONDE · 1 / 5</span>
+        <h1 id="drawing-prompt">Wat moet je tekenen?</h1>
+        <p id="drawing-phone-status">Teken zo goed mogelijk binnen de tijd.</p>
+      </div>
+      <div class="drawing-phone-timer" id="drawing-timer">40</div>
+      <canvas class="phone-drawing-canvas" id="phone-drawing-canvas" width="560" height="400" aria-label="Tekenveld"></canvas>
+      <div class="drawing-phone-tools">
+        <button class="drawing-tool-button" id="drawing-undo" type="button">↶ Ongedaan maken</button>
+        <button class="drawing-tool-button" id="drawing-clear" type="button">Wissen</button>
+      </div>
+      <p class="drawing-phone-tip">Teken met je vinger op het witte vlak.</p>
+    </section>
+    <footer class="phone-footer"><span>TEAM BLAUW</span><span id="phone-footer-instruction">ÉÉN DRUK · ÉÉN KANS</span></footer>
   </main>
   <script type="module" src="/phone.js"></script>
 </body>

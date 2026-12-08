@@ -282,3 +282,59 @@ h1, h2, h3, p { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Tekenronde */
+.drawing-host-card { overflow: hidden; padding: clamp(22px, 3.5vw, 38px); border: 1px solid rgba(255,255,255,.1); border-radius: 24px; background: radial-gradient(circle at 50% 0%, rgba(132,101,255,.16), transparent 46%), linear-gradient(145deg, rgba(25,31,47,.98), rgba(13,17,28,.98)); text-align: center; }
+.drawing-host-card h1 { margin: 8px 0 10px; font: 700 clamp(38px, 6vw, 62px)/1.08 "Space Grotesk", sans-serif; letter-spacing: -1.7px; }
+.drawing-host-status { margin: 0 auto 20px; color: #aab5c8; font-size: 13px; }
+.stage-counter.timer-finished { color: #ff9aab; }
+.drawing-host-submissions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 760px; margin: 0 auto 22px; }
+.drawing-submission { display: flex; align-items: center; gap: 9px; padding: 12px 15px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.035); color: #d6deed; font-size: 10px; font-weight: 900; letter-spacing: 1px; }
+.drawing-submission strong { margin-left: auto; color: #9aa8bd; font-size: 10px; letter-spacing: 0; }
+.red-submission .team-dot { color: var(--red); }
+.blue-submission .team-dot { color: var(--blue); }
+.drawing-host-previews, .score-drawing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.drawing-host-preview, .score-drawing-card { min-width: 0; padding: 13px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,.035); }
+.drawing-host-preview h3, .score-drawing-team { margin: 0 0 11px; color: #aeb9ca; font-size: 10px; font-weight: 900; letter-spacing: 1.6px; }
+.drawing-host-preview canvas, .score-drawing-card canvas { display: block; width: 100%; aspect-ratio: 1.4; border-radius: 10px; background: #fff; object-fit: contain; }
+.drawing-judge-actions { margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--line); }
+.drawing-judge-actions > p { margin: 0 0 15px; color: #e6ebf5; font: 600 18px "Space Grotesk", sans-serif; }
+.drawing-award-buttons { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.drawing-next-actions { margin-top: 24px; }
+.drawing-winner-result { margin-bottom: 15px; color: var(--green); font-size: 14px; font-weight: 800; }
+.score-drawing-section { margin: 0 0 32px; padding: 24px; border: 1px solid rgba(255,255,255,.1); border-radius: 20px; background: linear-gradient(145deg, rgba(24,30,45,.96), rgba(13,18,29,.96)); }
+.score-drawing-heading { margin-bottom: 18px; text-align: center; }
+.score-drawing-heading h2 { margin: 7px 0; font: 700 clamp(20px, 3vw, 30px) "Space Grotesk", sans-serif; }
+.score-drawing-heading p { margin: 0; color: #9da9bd; font-size: 12px; }
+.score-drawing-card p { margin: 10px 0 0; color: #94a1b6; font-size: 10px; text-align: center; }
+.phone-drawing-wrap { position: relative; z-index: 1; display: flex; width: min(100%, 560px); flex: 1; min-height: 0; flex-direction: column; align-items: center; justify-content: center; gap: 9px; padding: 8px 0 10px; }
+.drawing-phone-heading { width: 100%; text-align: center; }
+.drawing-round-label { color: #a995ff; font-size: 9px; font-weight: 900; letter-spacing: 1.5px; }
+.drawing-phone-heading h1 { margin: 5px 0 3px; font: 700 clamp(25px, 6vw, 35px)/1.1 "Space Grotesk", sans-serif; letter-spacing: -.8px; }
+.drawing-phone-heading p { margin: 0; color: #a9b5c8; font-size: 10px; }
+.drawing-phone-timer { display: grid; place-items: center; min-width: 52px; height: 42px; padding: 0 12px; border: 1px solid rgba(255,255,255,.13); border-radius: 12px; color: #fff; background: rgba(255,255,255,.07); font: 700 25px "Space Grotesk", sans-serif; font-variant-numeric: tabular-nums; }
+.drawing-phone-timer.timer-finished { color: #ff9aa6; border-color: rgba(251,75,97,.35); }
+.phone-drawing-canvas { display: block; width: 100%; max-height: 48svh; aspect-ratio: 1.4; border: 2px solid rgba(255,255,255,.8); border-radius: 13px; background: #fff; box-shadow: 0 15px 40px rgba(0,0,0,.27); touch-action: none; }
+.phone-drawing-canvas.drawing-locked { opacity: .94; }
+.drawing-phone-tools { display: flex; width: 100%; justify-content: center; gap: 9px; }
+.drawing-tool-button { min-height: 38px; padding: 0 15px; border: 1px solid rgba(255,255,255,.17); border-radius: 10px; color: #e2e8f4; background: rgba(255,255,255,.07); font-size: 10px; font-weight: 800; }
+.drawing-tool-button:disabled { opacity: .32; }
+.drawing-phone-tip { margin: 0; color: #8593a9; font-size: 9px; }
+@media (max-width: 620px) {
+  .drawing-host-card { padding: 21px 13px; border-radius: 18px; }
+  .drawing-host-submissions { gap: 7px; }
+  .drawing-submission { gap: 6px; padding: 10px 8px; font-size: 8px; }
+  .drawing-submission strong { font-size: 8px; }
+  .drawing-host-previews, .score-drawing-grid { gap: 8px; }
+  .drawing-host-preview, .score-drawing-card { padding: 7px; border-radius: 11px; }
+  .drawing-host-preview h3, .score-drawing-team { margin-bottom: 7px; font-size: 8px; letter-spacing: .8px; }
+  .drawing-award-buttons { display: grid; grid-template-columns: 1fr 1fr; }
+  .drawing-award-buttons .button { min-height: 42px; padding: 0 8px; font-size: 8px; }
+  .drawing-award-buttons .button:last-child { grid-column: 1 / -1; }
+  .score-drawing-section { padding: 15px 10px; }
+  .score-drawing-card p { font-size: 8px; }
+  .phone-drawing-wrap { gap: 7px; padding: 5px 0 8px; }
+  .phone-drawing-canvas { max-height: 46svh; }
+  .drawing-phone-timer { min-width: 45px; height: 37px; font-size: 22px; }
+  .drawing-phone-tip { font-size: 8px; }
+}

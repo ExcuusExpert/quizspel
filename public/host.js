@@ -1,10 +1,17 @@
+import { paintDrawing } from "./drawing.js";
+
 const $ = (id) => document.getElementById(id);
 
 const els = {
   loginOverlay: $("login-overlay"), loginForm: $("login-form"), loginError: $("login-error"), pin: $("host-pin"),
   liveDot: $("host-live-dot"), connectionLabel: $("connection-label"), scoreRed: $("score-red"), scoreBlue: $("score-blue"),
   board: $("board-section"), topicGrid: $("topic-grid"), topicCount: $("topic-count"), ready: $("ready-section"),
-  readyIcon: $("ready-icon"), readyTitle: $("ready-title"), readyRed: $("ready-red"), readyBlue: $("ready-blue"),
+  readyIcon: $("ready-icon"), readyTitle: $("ready-title"), readyInstruction: $("ready-instruction"), readyStageKicker: $("ready-stage-kicker"), readyRed: $("ready-red"), readyBlue: $("ready-blue"),
+  drawing: $("drawing-section"), drawingRoundLabel: $("host-drawing-round-label"), drawingCountdown: $("host-drawing-countdown"),
+  drawingPrompt: $("host-drawing-prompt"), drawingStatus: $("host-drawing-status"), redDrawingStatus: $("host-red-drawing-status"),
+  blueDrawingStatus: $("host-blue-drawing-status"), hostDrawingRed: $("host-drawing-red"), hostDrawingBlue: $("host-drawing-blue"),
+  drawingJudgeActions: $("drawing-judge-actions"), drawingNextActions: $("drawing-next-actions"), drawingWinnerResult: $("drawing-winner-result"),
+  drawingRoundPoints: $("drawing-round-points"), nextDrawingButton: $("next-drawing-button"),
   question: $("question-section"), questionTopicLabel: $("question-topic-label"), questionProgress: $("question-progress"),
   questionTopicIcon: $("question-topic-icon"), questionText: $("question-text"), answerReveal: $("answer-reveal"), answerText: $("answer-text"),
   buzzerResult: $("buzzer-result"), buzzerTeamLabel: $("buzzer-team-label"), waitingBuzz: $("waiting-buzz"),
@@ -89,10 +96,12 @@ function setStage(state) {
   const showBoard = state.status === "lobby";
   const showReady = state.status === "ready";
   const showQuestion = state.status === "question" || state.status === "buzzed";
+  const showDrawing = ["drawing", "drawing-review", "drawing-judged"].includes(state.status);
   const showFinish = state.status === "finished";
   els.board.classList.toggle("hidden", !showBoard);
   els.ready.classList.toggle("hidden", !showReady);
   els.question.classList.toggle("hidden", !showQuestion);
+  els.drawing.classList.toggle("hidden", !showDrawing);
   els.finish.classList.toggle("hidden", !showFinish);
 }
 
@@ -115,7 +124,7 @@ function renderTopics(state) {
     title.textContent = topic.title;
     const status = document.createElement("span");
     status.className = "topic-state";
-    if (!completed) status.textContent = "5 VRAGEN · KIES";
+    if (!completed) status.textContent = topic.type === "drawing" ? "5 TEKENINGEN · KIES" : "5 VRAGEN · KIES";
     else if (result?.winner === "red") status.textContent = `GESPEELD · ROOD ${result.points.red}–${result.points.blue}`;
     else if (result?.winner === "blue") status.textContent = `GESPEELD · BLAUW ${result.points.blue}–${result.points.red}`;
     else status.textContent = "GESPEELD · GELIJKSPEL";
@@ -154,6 +163,39 @@ function render(state) {
   if (state.status === "ready") {
     els.readyIcon.textContent = state.selectedTopicIcon || "🎯";
     els.readyTitle.textContent = state.selectedTopicTitle || "Onderwerp";
+    const isDrawing = state.selectedTopicType === "drawing";
+    els.readyInstruction.innerHTML = isDrawing
+      ? "Beide teams tekenen op hun tablet. Jullie krijgen <strong>5 opdrachten</strong> en per tekening <strong>40 seconden</strong>."
+      : "Stuur beide <strong>1 speler</strong> naar voren voor het duel!";
+    els.readyStageKicker.textContent = isDrawing ? "NIEUWE TEKENRONDE" : "NIEUW DUEL";
+    $("start-duel-button").innerHTML = isDrawing ? "START TEKENRONDE <span>→</span>" : "START DUEL <span>→</span>";
+  }
+
+  if (["drawing", "drawing-review", "drawing-judged"].includes(state.status) && state.drawingRound) {
+    const round = state.drawingRound;
+    els.drawingRoundLabel.textContent = `TEKENRONDE · TEKENING ${round.promptIndex + 1} / ${round.promptTotal}`;
+    els.drawingPrompt.textContent = round.prompt;
+    const redDrawing = round.drawings?.red;
+    const blueDrawing = round.drawings?.blue;
+    els.redDrawingStatus.textContent = redDrawing ? "Ingestuurd ✓" : (state.status === "drawing" ? "Tekent…" : "Geen tekening");
+    els.blueDrawingStatus.textContent = blueDrawing ? "Ingestuurd ✓" : (state.status === "drawing" ? "Tekent…" : "Geen tekening");
+    paintDrawing(els.hostDrawingRed, redDrawing);
+    paintDrawing(els.hostDrawingBlue, blueDrawing);
+    els.drawingJudgeActions.classList.toggle("hidden", state.status !== "drawing-review");
+    els.drawingNextActions.classList.toggle("hidden", state.status !== "drawing-judged");
+    if (state.status === "drawing") {
+      els.drawingStatus.textContent = "Beide teams tekenen op hun tablet. De tekeningen worden automatisch opgeslagen.";
+    } else if (state.status === "drawing-review") {
+      els.drawingStatus.textContent = "De tijd is om! Bekijk de tekeningen en kies welke het meest op de opdracht lijkt.";
+    } else {
+      const winnerText = round.winner === "tie" ? "Gelijkspel — geen punt" : `${round.winner === "red" ? "Team Rood" : "Team Blauw"} krijgt een punt!`;
+      els.drawingStatus.textContent = `Beoordeeld: ${winnerText}`;
+      els.drawingWinnerResult.textContent = winnerText;
+    }
+    els.drawingRoundPoints.textContent = `TEKENRONDE · ROOD ${state.roundPoints.red} — ${state.roundPoints.blue} BLAUW`;
+    els.nextDrawingButton.innerHTML = round.promptIndex + 1 >= round.promptTotal
+      ? "RONDE AFRONDEN <span>✓</span>"
+      : "VOLGENDE TEKENING <span>→</span>";
   }
 
   if (state.status === "question" || state.status === "buzzed") {
@@ -202,6 +244,9 @@ function handleEvent(event) {
     "topic-selected": "Onderwerp gekozen. Stuur beide spelers naar voren!",
     "topic-cancelled": "Onderwerpkeuze geannuleerd.",
     "question-started": `Vraag ${event.questionIndex + 1} — buzzers vrijgegeven!`,
+    "drawing-started": `Tekenopdracht ${event.promptIndex + 1}: ${event.prompt}`,
+    "drawing-time-ended": "Tijd is om! Bekijk de tekeningen op het scorebord.",
+    "drawing-judged": event.winner === "tie" ? "De tekeningen eindigen gelijk." : `${event.winner === "red" ? "Team Rood" : "Team Blauw"} krijgt een punt voor de tekening!`,
     buzzed: `${teamName} was als eerste!`,
     correct: "Goed antwoord! Punt toegekend.",
     wrong: "Helaas! Het andere team krijgt het punt.",
@@ -221,6 +266,15 @@ function sendAction(action, payload = {}) {
     return;
   }
   socket.send(JSON.stringify({ type: "action", action, payload }));
+}
+
+function updateDrawingClock() {
+  const round = currentState?.drawingRound;
+  if (!round || currentState.status !== "drawing") return;
+  const remaining = Math.max(0, Math.ceil((round.deadlineAt - Date.now()) / 1000));
+  els.drawingCountdown.textContent = remaining > 0 ? `${remaining} SECONDEN` : "TIJD IS OM";
+  els.drawingCountdown.classList.toggle("timer-finished", remaining === 0);
+  if (remaining === 0) els.drawingStatus.textContent = "Tijd is om. De laatste tekeningen worden ontvangen…";
 }
 
 function connect() {
@@ -291,6 +345,10 @@ $("wrong-button").addEventListener("click", () => sendAction("mark-wrong"));
 $("reset-buzzer-button").addEventListener("click", () => sendAction("reset-buzzer"));
 $("skip-question-button").addEventListener("click", () => sendAction("skip-question"));
 $("skip-after-buzz-button").addEventListener("click", () => sendAction("skip-question"));
+$("drawing-red-wins").addEventListener("click", () => sendAction("award-drawing", { winner: "red" }));
+$("drawing-blue-wins").addEventListener("click", () => sendAction("award-drawing", { winner: "blue" }));
+$("drawing-tie").addEventListener("click", () => sendAction("award-drawing", { winner: "tie" }));
+$("next-drawing-button").addEventListener("click", () => sendAction("next-drawing"));
 $("light-normal-button").addEventListener("click", () => sendAction("set-light-mode", { mode: "normal" }));
 $("light-off-button").addEventListener("click", () => sendAction("set-light-mode", { mode: "off" }));
 
@@ -307,5 +365,6 @@ function setJoinLinks() {
 }
 
 setJoinLinks();
+setInterval(updateDrawingClock, 200);
 loadBuildVersion();
 if (token) connect();

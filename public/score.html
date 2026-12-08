@@ -29,13 +29,47 @@
       <article class="score-card score-blue"><div class="score-team"><span class="team-dot"></span><span>TEAM BLAUW</span></div><div class="score-value" id="score-blue">0</div><div class="score-caption">PUNTEN</div></article>
     </section>
     <div class="score-status" id="score-status">Spel wordt geladen…</div>
+    <section class="score-drawing-section hidden" id="score-drawing-section">
+      <div class="score-drawing-heading"><div class="eyebrow">LIVE TEKENRONDE</div><h2 id="score-drawing-title">TEKENING 1 / 5 · EEN AAP</h2><p id="score-drawing-status">De teams zijn aan het tekenen…</p></div>
+      <div class="score-drawing-grid">
+        <article class="score-drawing-card score-drawing-red"><div class="score-drawing-team">TEAM ROOD</div><canvas id="score-drawing-red" width="560" height="400" aria-label="Tekening van Team Rood"></canvas><p id="score-red-drawing-label">Tekent…</p></article>
+        <article class="score-drawing-card score-drawing-blue"><div class="score-drawing-team">TEAM BLAUW</div><canvas id="score-drawing-blue" width="560" height="400" aria-label="Tekening van Team Blauw"></canvas><p id="score-blue-drawing-label">Tekent…</p></article>
+      </div>
+    </section>
     <section><div class="section-heading"><div><div class="eyebrow">VOORTGANG</div><h1>De onderwerpen</h1></div><div class="board-meta" id="topic-count">0 / 12 GESPEELD</div></div><div class="score-topics" id="score-topics"></div></section>
     <footer class="score-footer">KERSTAVOND 2026 · DE LYTSE WIERREN</footer>
   </div>
-  <script>
+  <script type="module">
+    import { paintDrawing } from "./drawing.js";
     const $ = id => document.getElementById(id);
     const topicsEl = $('score-topics');
+    let lastState = null;
+    function renderDrawing(state) {
+      const round = state.drawingRound;
+      const visible = Boolean(round && (state.selectedTopicType === 'drawing' || ['drawing','drawing-review','drawing-judged'].includes(state.status) || ((state.status === 'lobby' || state.status === 'finished') && state.topicResults?.tekenen)));
+      $('score-drawing-section').classList.toggle('hidden', !visible);
+      if (!visible) return;
+      $('score-drawing-title').textContent = `TEKENING ${round.promptIndex + 1} / ${round.promptTotal} · ${round.prompt.toUpperCase()}`;
+      const redDrawing = round.drawings?.red;
+      const blueDrawing = round.drawings?.blue;
+      paintDrawing($('score-drawing-red'), redDrawing);
+      paintDrawing($('score-drawing-blue'), blueDrawing);
+      $('score-red-drawing-label').textContent = redDrawing ? 'Tekening ontvangen' : (state.status === 'drawing' ? 'Tekent nog…' : 'Geen tekening ontvangen');
+      $('score-blue-drawing-label').textContent = blueDrawing ? 'Tekening ontvangen' : (state.status === 'drawing' ? 'Tekent nog…' : 'Geen tekening ontvangen');
+      if (state.status === 'drawing') {
+        const remaining = Math.max(0, Math.ceil((round.deadlineAt - Date.now()) / 1000));
+        $('score-drawing-status').textContent = remaining > 0 ? `De teams zijn aan het tekenen · nog ${remaining} seconden` : 'De tijd is om · tekeningen worden verzameld…';
+      } else if (state.status === 'drawing-review') {
+        $('score-drawing-status').textContent = 'Tijd is om! De host bekijkt de tekeningen en kiest de winnaar.';
+      } else if (state.status === 'drawing-judged') {
+        $('score-drawing-status').textContent = round.winner === 'tie' ? 'Gelijkspel · geen punt toegekend.' : `${round.winner === 'red' ? 'Team Rood' : 'Team Blauw'} wint deze tekening en krijgt 1 punt.`;
+      } else {
+        const result = state.topicResults?.tekenen;
+        $('score-drawing-status').textContent = result ? `Tekenronde afgerond · Rood ${result.points.red} — ${result.points.blue} Blauw` : 'Laatste tekening van de ronde.';
+      }
+    }
     function render(state) {
+      lastState = state;
       $('score-red').textContent = state.scores.red;
       $('score-blue').textContent = state.scores.blue;
       $('topic-count').textContent = `${state.completedTopics.length} / ${state.topics.length} GESPEELD`;
@@ -44,6 +78,9 @@
       if (state.status === 'ready') status = `Volgend duel: <strong>${active}</strong> — spelers maken zich klaar.`;
       if (state.status === 'question') status = `LIVE VRAAG · <strong>${active}</strong> · Vraag ${state.questionIndex + 1} van ${state.questionTotal}`;
       if (state.status === 'buzzed') status = `<strong>⚡ ${state.buzzedBy === 'red' ? 'TEAM ROOD' : 'TEAM BLAUW'} heeft als eerste gedrukt!</strong> · ${active}`;
+      if (state.status === 'drawing') status = `🎨 TEKENRONDE · <strong>${state.drawingRound?.prompt || 'De teams tekenen'}</strong> · ${Math.max(0, Math.ceil(((state.drawingRound?.deadlineAt || Date.now()) - Date.now()) / 1000))} seconden`;
+      if (state.status === 'drawing-review') status = `🖼️ <strong>De tekeningen zijn binnen!</strong> De host bepaalt welke het meest lijkt.`;
+      if (state.status === 'drawing-judged') status = `<strong>TEKENING BEOORDEELD</strong> · ${state.drawingRound?.winner === 'tie' ? 'Gelijkspel' : `Punt voor Team ${state.drawingRound?.winner === 'red' ? 'Rood' : 'Blauw'}`}`;
       if (state.status === 'finished') status = '🏆 <strong>Alle onderwerpen zijn gespeeld!</strong> ' + (state.scores.red === state.scores.blue ? 'Het is gelijkspel.' : `${state.scores.red > state.scores.blue ? 'Team Rood' : 'Team Blauw'} wint!`);
       $('score-status').innerHTML = status;
       topicsEl.replaceChildren();
@@ -60,6 +97,7 @@
         if (done && result) { const points = document.createElement('span'); points.className = 'score-topic-result'; points.textContent = `${result.points.red}–${result.points.blue}`; item.append(points); }
         topicsEl.append(item);
       }
+      renderDrawing(state);
     }
     async function refresh() {
       try {
@@ -71,7 +109,7 @@
         $('score-live-dot').classList.remove('online'); $('score-connection').textContent = 'OPNIEUW VERBINDEN';
       }
     }
-    refresh(); setInterval(refresh, 1200);
+    refresh(); setInterval(refresh, 1000);
   </script>
 </body>
 </html>

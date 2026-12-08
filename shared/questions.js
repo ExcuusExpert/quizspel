@@ -132,16 +132,11 @@ export const TOPICS = [
     ]
   },
   {
-    id: "technologie",
-    title: "Nieuwste technologie",
-    icon: "🤖",
-    questions: [
-      { q: "Hoe noem je een AI-systeem dat nieuwe tekst, afbeeldingen of audio kan maken op basis van een opdracht?", a: "Generatieve AI." },
-      { q: "Waar staat de afkorting LLM voor bij moderne AI-chatbots?", a: "Large Language Model (groot taalmodel)." },
-      { q: "Welke technologie maakt het mogelijk om met genetische precisie DNA aan te passen en wordt vaak omschreven als een soort moleculaire schaar?", a: "CRISPR-Cas9 (genbewerking)." },
-      { q: "Wat is het belangrijkste verschil tussen een gewone computerbit en een qubit?", a: "Een bit is 0 of 1; een qubit kan ook in een superpositie van 0 en 1 bestaan." },
-      { q: "Welke technologie gebruikt levende cellen om bijvoorbeeld een nieuw weefsel of een model van een orgaan laag voor laag op te bouwen?", a: "3D-bioprinten." }
-    ]
+    id: "tekenen",
+    title: "Tekenronde",
+    icon: "🎨",
+    type: "drawing",
+    drawingPrompts: ["Een aap", "Een kerstboom", "Een fiets", "Een sneeuwpop", "Een rendier"]
   }
 ];
 

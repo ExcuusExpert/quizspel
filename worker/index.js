@@ -4,7 +4,9 @@ import { sendTuyaCommands, lightColorCommands, lightAmbientSceneCommands, lightO
 
 const ROOM_NAME = "main-quiz-room";
 const TEAM_ROLES = new Set(["red", "blue"]);
-const MAX_MESSAGE_LENGTH = 4096;
+const MAX_MESSAGE_LENGTH = 100_000;
+const DRAWING_SECONDS = 40;
+const DRAWING_GRACE_MS = 1500;
 
 function freshGame() {
   return {
@@ -17,6 +19,7 @@ function freshGame() {
     buzzedBy: null,
     answerShown: false,
     roundPoints: { red: 0, blue: 0 },
+    drawingRound: null,
     lastEvent: { id: crypto.randomUUID(), type: "new-game" },
     lightMode: "normal",
     createdAt: Date.now()
@@ -39,6 +42,26 @@ function safeJsonParse(value) {
   } catch {
     return null;
   }
+}
+
+function sanitizeDrawing(value) {
+  if (!value || typeof value !== "object" || !Array.isArray(value.strokes) || value.strokes.length > 100) return null;
+  let totalPoints = 0;
+  const strokes = [];
+  for (const stroke of value.strokes) {
+    if (!Array.isArray(stroke) || stroke.length < 1 || stroke.length > 300) return null;
+    totalPoints += stroke.length;
+    if (totalPoints > 1600) return null;
+    const cleanStroke = [];
+    for (const point of stroke) {
+      if (!Array.isArray(point) || point.length !== 2) return null;
+      const [x, y] = point;
+      if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || x > 1000 || y < 0 || y > 1000) return null;
+      cleanStroke.push([x, y]);
+    }
+    strokes.push(cleanStroke);
+  }
+  return { strokes };
 }
 
 async function sameSecret(a, b) {
@@ -147,6 +170,7 @@ export class QuizRoom extends DurableObject {
       this.lightPreference = (await this.ctx.storage.get("lightPreference")) || "normal";
       this.lightEffect = (await this.ctx.storage.get("lightEffect")) || null;
       this.lightPhase = (await this.ctx.storage.get("lightPhase")) || 0;
+      this.lightAlarmAt = (await this.ctx.storage.get("lightAlarmAt")) || null;
       this.lightRequestChain = Promise.resolve();
     });
   }
@@ -157,7 +181,7 @@ export class QuizRoom extends DurableObject {
     const url = new URL(request.url);
 
     if (url.pathname === "/score-state" && request.method === "GET") {
-      return json(this.publicState("team"));
+      return json(this.publicState("score"));
     }
 
     if (url.pathname === "/issue-host-token" && request.method === "POST") {
@@ -226,6 +250,10 @@ export class QuizRoom extends DurableObject {
     }
     if (TEAM_ROLES.has(role) && message.action === "buzz") {
       await this.handleBuzz(role);
+      return;
+    }
+    if (TEAM_ROLES.has(role) && message.action === "save-drawing") {
+      await this.handleDrawingSave(role, message.payload || {});
     }
   }
 
@@ -274,17 +302,25 @@ export class QuizRoom extends DurableObject {
       game.buzzedBy = null;
       game.answerShown = false;
       game.roundPoints = { red: 0, blue: 0 };
+      game.drawingRound = null;
       this.event("topic-selected", { topicId: topic.id });
       await this.saveAndBroadcast();
       return;
     }
 
     if (action === "start-duel") {
-      if (game.status !== "ready" || !getTopic(game.selectedTopicId)) return;
-      game.status = "question";
+      const topic = getTopic(game.selectedTopicId);
+      if (game.status !== "ready" || !topic) return;
       game.buzzedBy = null;
       game.answerShown = false;
-      this.event("question-started", { questionIndex: game.questionIndex });
+      if (topic.type === "drawing") {
+        game.drawingRound = this.makeDrawingRound(topic, 0);
+        game.status = "drawing";
+        this.event("drawing-started", { promptIndex: 0, prompt: game.drawingRound.prompt });
+      } else {
+        game.status = "question";
+        this.event("question-started", { questionIndex: game.questionIndex });
+      }
       await this.resumePreferredLight();
       await this.saveAndBroadcast();
       return;
@@ -340,7 +376,77 @@ export class QuizRoom extends DurableObject {
       this.advanceQuestion("skipped", null);
       await this.resumePreferredLight();
       await this.saveAndBroadcast();
+      return;
     }
+
+    if (action === "award-drawing") {
+      if (game.status !== "drawing-review" || !game.drawingRound || game.drawingRound.winner) return;
+      const winner = ["red", "blue", "tie"].includes(payload.winner) ? payload.winner : null;
+      if (!winner) return;
+      if (winner === "red" || winner === "blue") {
+        game.scores[winner] += 1;
+        game.roundPoints[winner] += 1;
+      }
+      game.drawingRound.winner = winner;
+      game.status = "drawing-judged";
+      this.event("drawing-judged", { winner, promptIndex: game.drawingRound.promptIndex });
+      await this.saveAndBroadcast();
+      return;
+    }
+
+    if (action === "next-drawing") {
+      if (game.status !== "drawing-judged" || !game.drawingRound) return;
+      const topic = getTopic(game.selectedTopicId);
+      if (!topic || topic.type !== "drawing") return;
+      const nextIndex = game.drawingRound.promptIndex + 1;
+      if (nextIndex < topic.drawingPrompts.length) {
+        game.drawingRound = this.makeDrawingRound(topic, nextIndex);
+        game.status = "drawing";
+        this.event("drawing-started", { promptIndex: nextIndex, prompt: game.drawingRound.prompt });
+      } else {
+        const red = game.roundPoints.red;
+        const blue = game.roundPoints.blue;
+        const winner = red > blue ? "red" : blue > red ? "blue" : "tie";
+        game.topicResults[topic.id] = { winner, points: { ...game.roundPoints } };
+        game.completedTopics.push(topic.id);
+        game.status = game.completedTopics.length === TOPICS.length ? "finished" : "lobby";
+        game.buzzedBy = null;
+        game.answerShown = false;
+        game.selectedTopicId = null;
+        game.questionIndex = 0;
+        const overallWinner = game.scores.red > game.scores.blue ? "red" : game.scores.blue > game.scores.red ? "blue" : "tie";
+        this.event(game.status === "finished" ? "game-finished" : "topic-finished", {
+          topicId: topic.id,
+          topicWinner: winner,
+          overallWinner,
+          drawingRound: true
+        });
+      }
+      await this.resumePreferredLight();
+      await this.saveAndBroadcast();
+      return;
+    }
+  }
+
+  makeDrawingRound(topic, promptIndex) {
+    return {
+      promptIndex,
+      promptTotal: topic.drawingPrompts.length,
+      prompt: topic.drawingPrompts[promptIndex],
+      deadlineAt: Date.now() + DRAWING_SECONDS * 1000,
+      drawings: { red: null, blue: null },
+      winner: null
+    };
+  }
+
+  async handleDrawingSave(role, payload) {
+    const round = this.game.drawingRound;
+    if (!round || (this.game.status !== "drawing" && this.game.status !== "drawing-review")) return;
+    if (payload.roundIndex !== round.promptIndex || Date.now() > round.deadlineAt + DRAWING_GRACE_MS) return;
+    const drawing = sanitizeDrawing(payload.drawing);
+    if (!drawing) return;
+    round.drawings[role] = { ...drawing, updatedAt: Date.now() };
+    await this.ctx.storage.put("game", this.game);
   }
 
   async handleBuzz(role) {
@@ -386,6 +492,28 @@ export class QuizRoom extends DurableObject {
     this.event(resultType, { team: scoringTeam, nextQuestion: game.questionIndex + 1 });
   }
 
+  async scheduleNextAlarm() {
+    const alarmTimes = [];
+    if (this.game?.status === "drawing" && this.game.drawingRound?.deadlineAt) {
+      alarmTimes.push(this.game.drawingRound.deadlineAt + DRAWING_GRACE_MS);
+    }
+    if (this.lightAlarmAt) alarmTimes.push(this.lightAlarmAt);
+    if (alarmTimes.length) await this.ctx.storage.setAlarm(Math.min(...alarmTimes));
+    else await this.ctx.storage.deleteAlarm();
+  }
+
+  async setLightAlarm(delayMs) {
+    this.lightAlarmAt = Date.now() + delayMs;
+    await this.ctx.storage.put("lightAlarmAt", this.lightAlarmAt);
+    await this.scheduleNextAlarm();
+  }
+
+  async clearLightAlarm() {
+    this.lightAlarmAt = null;
+    await this.ctx.storage.delete("lightAlarmAt");
+    await this.scheduleNextAlarm();
+  }
+
   async sendLight(commands) {
     // Serialiseer lichtcommando's zodat een oude kleuractie geen nieuwere actie overschrijft.
     this.lightRequestChain = this.lightRequestChain
@@ -408,18 +536,18 @@ export class QuizRoom extends DurableObject {
     await this.ctx.storage.put("lightPhase", this.lightPhase);
 
     if (!tuyaConfigured(this.env)) {
-      await this.ctx.storage.deleteAlarm();
+      await this.clearLightAlarm();
       console.warn("Tuya is nog niet ingesteld. Voeg de TUYA Worker Secrets toe.");
       return;
     }
 
     if (effect === "off") {
-      await this.ctx.storage.deleteAlarm();
+      await this.clearLightAlarm();
       await this.sendLight(lightOffCommands(this.env));
       return;
     }
     if (effect === "ambient") {
-      await this.ctx.storage.deleteAlarm();
+      await this.clearLightAlarm();
       const sent = await this.sendLight(lightAmbientSceneCommands(this.env));
       const versionId = this.env.CF_VERSION_METADATA?.id;
       if (sent && versionId) await this.ctx.storage.put("ambientSceneAttemptVersion", versionId);
@@ -429,12 +557,12 @@ export class QuizRoom extends DurableObject {
       this.lightPhase = 1;
       await this.ctx.storage.put("lightPhase", this.lightPhase);
       await this.sendLight(lightColorCommands(team, 1000, this.env));
-      await this.ctx.storage.setAlarm(Date.now() + 1100);
+      await this.setLightAlarm(1100);
       return;
     }
     if (effect === "result" && team) {
       await this.sendLight(lightColorCommands(team, 1000, this.env));
-      await this.ctx.storage.setAlarm(Date.now() + 2600);
+      await this.setLightAlarm(2600);
     }
   }
 
@@ -445,21 +573,34 @@ export class QuizRoom extends DurableObject {
 
   async alarm() {
     await this.ready;
-    const effect = this.lightEffect;
-    if (!effect) return;
+    const now = Date.now();
+    let stateChanged = false;
 
-    if (effect.type === "blink" && effect.team) {
-      this.lightPhase = this.lightPhase ? 0 : 1;
-      await this.ctx.storage.put("lightPhase", this.lightPhase);
-      const brightness = this.lightPhase ? 1000 : 200;
-      await this.sendLight(lightColorCommands(effect.team, brightness, this.env));
-      await this.ctx.storage.setAlarm(Date.now() + 1100);
-      return;
+    if (this.game.status === "drawing" && this.game.drawingRound && now >= this.game.drawingRound.deadlineAt + DRAWING_GRACE_MS) {
+      this.game.status = "drawing-review";
+      this.event("drawing-time-ended", { promptIndex: this.game.drawingRound.promptIndex });
+      stateChanged = true;
     }
 
-    if (effect.type === "result") {
-      await this.resumePreferredLight();
+    if (this.lightAlarmAt && now >= this.lightAlarmAt) {
+      this.lightAlarmAt = null;
+      await this.ctx.storage.delete("lightAlarmAt");
+      const effect = this.lightEffect;
+      if (effect?.type === "blink" && effect.team) {
+        this.lightPhase = this.lightPhase ? 0 : 1;
+        await this.ctx.storage.put("lightPhase", this.lightPhase);
+        const brightness = this.lightPhase ? 1000 : 200;
+        await this.sendLight(lightColorCommands(effect.team, brightness, this.env));
+        this.lightAlarmAt = Date.now() + 1100;
+        await this.ctx.storage.put("lightAlarmAt", this.lightAlarmAt);
+      } else if (effect?.type === "result") {
+        await this.resumePreferredLight();
+      }
     }
+
+    if (stateChanged) await this.ctx.storage.put("game", this.game);
+    await this.scheduleNextAlarm();
+    if (stateChanged) this.broadcastState();
   }
 
   event(type, extra = {}) {
@@ -468,6 +609,7 @@ export class QuizRoom extends DurableObject {
 
   async saveAndBroadcast() {
     await this.ctx.storage.put("game", this.game);
+    await this.scheduleNextAlarm();
     this.broadcastState();
   }
 
@@ -481,12 +623,19 @@ export class QuizRoom extends DurableObject {
       status: game.status,
       lightMode: this.lightPreference,
       scores: game.scores,
-      topics: TOPICS.map(({ id, title, icon }) => ({ id, title, icon })),
+      topics: TOPICS.map(({ id, title, icon, type }) => ({ id, title, icon, type: type || "quiz" })),
       completedTopics: game.completedTopics,
       topicResults: game.topicResults,
       selectedTopicId: game.selectedTopicId,
       selectedTopicTitle: topic?.title || null,
       selectedTopicIcon: topic?.icon || null,
+      selectedTopicType: topic?.type || "quiz",
+      drawingRound: game.drawingRound ? {
+        ...game.drawingRound,
+        drawings: game.status === "drawing"
+          ? (role === "red" || role === "blue" ? { [role]: game.drawingRound.drawings[role] } : {})
+          : game.drawingRound.drawings
+      } : null,
       questionIndex: game.questionIndex,
       questionTotal: 5,
       question: question?.q || null,
