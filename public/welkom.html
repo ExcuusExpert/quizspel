@@ -10,92 +10,95 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;700&family=Space+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet">
   <style>
-    :root{color-scheme:dark;--bg:#05070e;--gold:#e8c776;--gold2:#fff1c9;--gold3:#a8812f;--text:#f6f1e6;--sx:0px;--sy:0px;font-family:"DM Sans",system-ui,sans-serif}
+    :root{color-scheme:dark;--bg:#05070e;--gold:#e8c776;--gold2:#fff1c9;--text:#f6f1e6;--sx:0px;--sy:0px;font-family:"DM Sans",system-ui,sans-serif}
     *{box-sizing:border-box}
     html,body{margin:0;height:100%;background:var(--bg);color:var(--text);overflow:hidden}
-    #stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#10172b 0%,#070a14 60%,#04050a 100%);transition:transform .8s cubic-bezier(.4,0,.2,1),opacity .7s ease,filter .7s ease}
-    #stage.launching{transform:scale(.86);opacity:0;filter:brightness(1.8)}
+    #stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#0d1224 0%,#060810 62%,#030407 100%);transition:transform .8s cubic-bezier(.4,0,.2,1),opacity .7s ease}
+    #stage.launching{transform:scale(.86);opacity:0}
     .layer{position:fixed;pointer-events:none}
 
-    /* Lichte achtergrondlagen: geen filter-blur, alleen verlopen */
-    .aurora{left:-30%;top:-30%;width:160%;height:160%;opacity:.5;background:radial-gradient(40% 30% at 28% 36%,rgba(45,212,164,.16),transparent 70%),radial-gradient(38% 30% at 72% 30%,rgba(139,92,246,.18),transparent 70%),radial-gradient(40% 30% at 55% 72%,rgba(251,75,97,.13),transparent 70%),radial-gradient(35% 28% at 18% 78%,rgba(74,156,255,.14),transparent 70%);animation:aurora 28s ease-in-out infinite alternate;will-change:transform}
-    .spot{top:-10vh;left:50%;width:120vw;height:100vh;margin-left:-60vw;background:conic-gradient(from 160deg at 50% 0%,transparent 0deg,rgba(255,225,160,.09) 12deg,transparent 26deg,rgba(150,200,255,.07) 40deg,transparent 54deg);transform-origin:50% 0;animation:sway 12s ease-in-out infinite alternate}
-    .spot.two{animation-duration:17s;animation-direction:alternate-reverse;opacity:.7;transform:scaleX(-1)}
+    /* Achtergrondlagen: licht en donker gehouden, alleen transform/opacity-animaties */
+    .aurora{inset:-10%;opacity:.4;background:radial-gradient(40% 30% at 25% 35%,rgba(45,212,164,.13),transparent 70%),radial-gradient(38% 30% at 75% 30%,rgba(139,92,246,.16),transparent 70%),radial-gradient(40% 30% at 55% 75%,rgba(251,75,97,.12),transparent 70%),radial-gradient(30% 25% at 15% 80%,rgba(74,156,255,.08),transparent 70%);animation:aurora 30s ease-in-out infinite alternate}
+    .beam{top:-6vh;left:50%;width:46vw;height:96vh;margin-left:-23vw;transform-origin:50% 0;background:linear-gradient(180deg,rgba(255,225,160,.13),transparent 75%);-webkit-clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);animation:sway 12s ease-in-out infinite alternate}
+    .beam.two{background:linear-gradient(180deg,rgba(150,200,255,.09),transparent 75%);animation-duration:17s;animation-direction:alternate-reverse}
     .stars{inset:0;background-image:radial-gradient(2px 2px at 12% 20%,#fffa 50%,transparent 100%),radial-gradient(1.5px 1.5px at 78% 16%,#fff9 50%,transparent 100%),radial-gradient(2px 2px at 62% 72%,#fff9 50%,transparent 100%),radial-gradient(1.5px 1.5px at 25% 82%,#fffa 50%,transparent 100%),radial-gradient(2px 2px at 90% 58%,#fff8 50%,transparent 100%),radial-gradient(2.5px 2.5px at 48% 14%,#ffd98bcc 50%,transparent 100%),radial-gradient(2px 2px at 33% 32%,#8bc5ffaa 50%,transparent 100%),radial-gradient(1.5px 1.5px at 5% 55%,#fff9 50%,transparent 100%),radial-gradient(2px 2px at 95% 88%,#fff9 50%,transparent 100%);animation:twinkle 4s ease-in-out infinite alternate}
     .stars.b{background-position:70px 45px;animation-duration:6s;animation-delay:-2s;opacity:.7}
-    .snow{inset:-240px 0 0;opacity:.8;background-image:radial-gradient(3px 3px at 8% 12%,#fffa 45%,transparent 55%),radial-gradient(2px 2px at 24% 36%,#fff9 45%,transparent 55%),radial-gradient(3.5px 3.5px at 43% 8%,#fffd 45%,transparent 55%),radial-gradient(2px 2px at 66% 26%,#fff9 45%,transparent 55%),radial-gradient(3px 3px at 84% 17%,#fffa 45%,transparent 55%),radial-gradient(2px 2px at 94% 60%,#fff9 45%,transparent 55%);background-size:240px 240px;animation:fall 15s linear infinite;will-change:transform}
-    .snow-far{inset:-160px 0 0;opacity:.4;background-image:radial-gradient(1.5px 1.5px at 15% 25%,#fff9 50%,transparent 60%),radial-gradient(1.5px 1.5px at 55% 65%,#fff9 50%,transparent 60%),radial-gradient(1.5px 1.5px at 82% 35%,#fff9 50%,transparent 60%);background-size:160px 160px;animation:fallFar 26s linear infinite;will-change:transform}
-    .bokeh{inset:0 0 -260px;opacity:.55;background-image:radial-gradient(7px 7px at 18% 80%,#ffd98b77 0%,transparent 70%),radial-gradient(9px 9px at 74% 88%,#ffd98b66 0%,transparent 70%),radial-gradient(6px 6px at 42% 92%,#ffd98b88 0%,transparent 70%),radial-gradient(8px 8px at 88% 76%,#ffe3a866 0%,transparent 70%);background-size:260px 260px;animation:rise 20s linear infinite;will-change:transform}
-    .orbit{left:50%;top:50%;width:min(80vw,760px);aspect-ratio:1;border:1px solid rgba(232,199,118,.14);border-radius:50%;transform:translate(-50%,-50%);animation:spin 70s linear infinite}
-    .orbit:before{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 18px var(--gold);top:11%;left:16%}
-    .orbit-outer{left:50%;top:50%;width:min(100vw,1040px);aspect-ratio:1;border:1px dashed rgba(255,255,255,.06);border-radius:50%;transform:translate(-50%,-50%);animation:spinR 110s linear infinite}
-    .vignette{inset:0;z-index:3;background:radial-gradient(circle at 50% 50%,transparent 55%,rgba(2,3,8,.75) 100%)}
+    .snow{inset:-240px 0 0;opacity:.8;background-image:radial-gradient(3px 3px at 8% 12%,#fffa 45%,transparent 55%),radial-gradient(2px 2px at 24% 36%,#fff9 45%,transparent 55%),radial-gradient(3.5px 3.5px at 43% 8%,#fffd 45%,transparent 55%),radial-gradient(2px 2px at 66% 26%,#fff9 45%,transparent 55%),radial-gradient(3px 3px at 84% 17%,#fffa 45%,transparent 55%),radial-gradient(2px 2px at 94% 60%,#fff9 45%,transparent 55%);background-size:240px 240px;animation:fall 15s linear infinite}
+    .snow-far{inset:-160px 0 0;opacity:.4;background-image:radial-gradient(1.5px 1.5px at 15% 25%,#fff9 50%,transparent 60%),radial-gradient(1.5px 1.5px at 55% 65%,#fff9 50%,transparent 60%),radial-gradient(1.5px 1.5px at 82% 35%,#fff9 50%,transparent 60%);background-size:160px 160px;animation:fallFar 26s linear infinite}
+    .bokeh{inset:0 0 -260px;opacity:.55;background-image:radial-gradient(7px 7px at 18% 80%,#ffd98b77 0%,transparent 70%),radial-gradient(9px 9px at 74% 88%,#ffd98b66 0%,transparent 70%),radial-gradient(6px 6px at 42% 92%,#ffd98b88 0%,transparent 70%),radial-gradient(8px 8px at 88% 76%,#ffe3a866 0%,transparent 70%);background-size:260px 260px;animation:rise 20s linear infinite}
+    .orbit{left:50%;top:50%;width:min(80vw,130vh);height:min(80vw,130vh);border:1px solid rgba(232,199,118,.2);border-radius:50%;transform:translate(-50%,-50%);animation:spin 70s linear infinite}
+    .orbit:before{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px var(--gold);top:11%;left:16%}
+    .orbit-outer{left:50%;top:50%;width:min(100vw,170vh);height:min(100vw,170vh);border:1px dashed rgba(255,255,255,.07);border-radius:50%;transform:translate(-50%,-50%);animation:spinR 110s linear infinite}
+    .vignette{inset:0;z-index:3;background:radial-gradient(circle at 50% 50%,transparent 55%,rgba(2,3,8,.7) 100%)}
 
-    /* Art-deco gouden frame, binnen de overscan-marge */
-    .frame{position:fixed;inset:4vh 4vw;z-index:2;border:1px solid rgba(232,199,118,.35);pointer-events:none}
-    .frame:before{content:"";position:absolute;inset:8px;border:1px solid rgba(232,199,118,.15)}
-    .corner{position:absolute;width:clamp(26px,3vw,44px);height:clamp(26px,3vw,44px);border:2px solid var(--gold)}
+    /* Gouden frame binnen de overscan-marge */
+    .frame{position:fixed;inset:4vh 4vw;z-index:2;border:1px solid rgba(232,199,118,.7);pointer-events:none}
+    .frame:before{content:"";position:absolute;inset:7px;border:1px solid rgba(232,199,118,.3)}
+    .corner{position:absolute;width:3.6vh;height:3.6vh;border:2px solid var(--gold)}
     .corner.tl{left:-2px;top:-2px;border-right:0;border-bottom:0}
     .corner.tr{right:-2px;top:-2px;border-left:0;border-bottom:0}
     .corner.bl{left:-2px;bottom:-2px;border-right:0;border-top:0}
     .corner.br{right:-2px;bottom:-2px;border-left:0;border-top:0}
 
-    .safe{position:fixed;inset:7vh 7vw;z-index:4;display:grid;place-items:center}
-    .shift{text-align:center;width:min(1040px,100%);transform:translate(var(--sx),var(--sy));transition:transform 4s ease-in-out}
-    .content{animation:appear 1.3s cubic-bezier(.16,1,.3,1) both}
+    /* Inhoud schaalt op schermhoogte, zodat alles in beeld past */
+    .safe{position:fixed;left:7vw;right:7vw;top:7vh;bottom:12vh;z-index:4;display:flex;align-items:center;justify-content:center}
+    .shift{text-align:center;width:100%;max-width:1100px;transform:translate(var(--sx),var(--sy));transition:transform 4s ease-in-out}
+    .content{animation:appear 1.2s ease-out both}
 
-    .badge-row{display:flex;justify-content:center;align-items:center;gap:clamp(12px,2vw,26px);flex-wrap:wrap}
-    .eyebrow{font:500 clamp(13px,1.5vw,22px) "Space Grotesk",sans-serif;letter-spacing:.5em;color:var(--gold2);padding-left:.5em}
-    .divider-v{width:1px;height:1.6em;background:linear-gradient(transparent,var(--gold),transparent)}
-    .clock{font:500 clamp(15px,1.7vw,26px) "Space Grotesk",sans-serif;letter-spacing:.22em;color:#fff;font-variant-numeric:tabular-nums;padding:6px 18px;border:1px solid rgba(232,199,118,.5);border-radius:99px;background:rgba(232,199,118,.06)}
-    .clock i{font-style:normal;color:var(--gold);animation:blink 1s steps(2,start) infinite}
+    .badge-row{display:flex;justify-content:center;align-items:center;gap:2vh;flex-wrap:wrap}
+    .eyebrow{font:500 min(1.6vw,2.8vh) "Space Grotesk",sans-serif;letter-spacing:.45em;color:var(--gold);padding-left:.45em}
+    .divider-v{width:1px;height:3vh;background:var(--gold);opacity:.7}
+    .clock{font:500 min(1.7vw,3vh) "Space Grotesk",sans-serif;letter-spacing:.2em;color:#fff;font-variant-numeric:tabular-nums;padding:.5vh 2vh;border:1px solid var(--gold);border-radius:99px;background:rgba(232,199,118,.08)}
+    .clock i{font-style:normal;color:var(--gold)}
 
-    .rule{display:flex;align-items:center;justify-content:center;gap:16px;margin:clamp(14px,3vh,34px) auto;width:min(520px,70%)}
+    .rule{display:flex;align-items:center;justify-content:center;gap:16px;margin:2.2vh auto;width:min(520px,70%)}
     .rule:before,.rule:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
     .rule:after{background:linear-gradient(90deg,var(--gold),transparent)}
-    .rule b{width:9px;height:9px;transform:rotate(45deg);background:var(--gold);box-shadow:0 0 14px var(--gold)}
+    .rule b{width:9px;height:9px;transform:rotate(45deg);background:var(--gold)}
 
-    h1{margin:0;font:300 clamp(54px,10vw,140px)/1 "Space Grotesk",sans-serif;letter-spacing:-.03em;color:var(--text)}
-    h1 span{display:block;font-weight:700;margin-top:.06em;background:linear-gradient(180deg,#fff1c9 0%,#e8c776 45%,#a8812f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.08em}
+    h1{margin:0;font:300 min(9vw,13.5vh)/1.02 "Space Grotesk",sans-serif;letter-spacing:-.03em;color:var(--text)}
+    h1 span{display:block;font-weight:700;color:#f0cf82;text-shadow:0 0 24px rgba(232,199,118,.35)}
 
-    .subtitle{margin:0 auto;max-width:900px;min-height:clamp(96px,15vh,160px);display:flex;align-items:center;justify-content:center}
-    .subtitle p{margin:0;color:#d5cfc0;font-weight:300;font-size:clamp(19px,2.5vw,34px);line-height:1.6;transition:opacity 1.4s ease,transform 1.4s ease}
-    .subtitle p.out{opacity:0;transform:translateY(10px)}
+    .subtitle{margin:1.6vh auto 0;max-width:900px;height:12.5vh;display:flex;align-items:center;justify-content:center}
+    .subtitle p{margin:0;color:#e2dccd;font-weight:300;font-size:min(2.5vw,3.9vh);line-height:1.45;transition:opacity 1.4s ease}
+    .subtitle p.out{opacity:0}
     .subtitle strong{font-weight:500;color:var(--gold2)}
 
-    .start-wrap{margin-top:clamp(10px,2vh,24px)}
-    .start{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:18px;min-width:360px;min-height:84px;padding:0 54px;border-radius:99px;text-decoration:none;color:#1a1305;background:linear-gradient(180deg,#fff1c9 0%,#e8c776 50%,#b98d36 100%);border:2px solid #fff1c9;box-shadow:0 10px 40px rgba(232,199,118,.28);font:700 clamp(18px,1.9vw,26px) "Space Grotesk",sans-serif;letter-spacing:.3em;padding-left:calc(54px + .3em);transition:transform .25s cubic-bezier(.2,.9,.3,1.3),box-shadow .25s}
-    .start:before{content:"";position:absolute;top:0;left:-120%;width:50%;height:100%;background:linear-gradient(115deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-22deg);animation:sweep 4.5s ease-in-out infinite}
-    .arrow{font-size:1.15em;letter-spacing:0;transition:transform .25s}
-    .start:focus,.start:focus-visible{outline:4px solid #fff;outline-offset:7px;transform:scale(1.07);animation:glow 1.8s ease-in-out infinite}
-    .start:focus .arrow{transform:translateX(8px)}
+    .start-wrap{position:relative;display:inline-block;margin-top:1.2vh}
+    .halo{position:absolute;left:-12%;right:-12%;top:-45%;bottom:-45%;background:radial-gradient(closest-side,rgba(255,215,120,.55),transparent);opacity:0;pointer-events:none}
+    .start{position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;gap:1.8vh;min-width:min(30vw,60vh);height:10vh;padding:0 4vh;border-radius:99px;text-decoration:none;color:#1a1305;background:linear-gradient(180deg,#fff1c9 0%,#e8c776 50%,#b98d36 100%);border:3px solid #fff1c9;font:700 min(1.9vw,3.3vh) "Space Grotesk",sans-serif;letter-spacing:.28em;overflow:hidden}
+    .start span.t{padding-left:.28em}
+    .start:before{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(115deg,transparent,rgba(255,255,255,.6),transparent);transform:translateX(-200%) skewX(-22deg);animation:sweep 4.5s ease-in-out infinite}
+    .arrow{letter-spacing:0;font-size:1.15em}
+    /* Focus: statische gouden gloed + pulserende halo (alleen opacity, dus geen geflikker) */
+    .start:focus,.start:focus-visible{outline:4px solid #fff;outline-offset:6px;box-shadow:0 0 0 4px rgba(255,241,201,.6),0 0 40px 10px rgba(232,199,118,.7)}
+    .start:focus ~ .halo,.start-wrap:focus-within .halo{animation:halo 2s ease-in-out infinite}
 
-    .hint{margin:clamp(16px,3vh,28px) 0 0;color:#a79f8b;font-weight:300;font-size:clamp(15px,1.5vw,22px);letter-spacing:.12em}
-    .footer{position:fixed;z-index:4;bottom:calc(4vh + 22px);left:7vw;right:7vw;text-align:center;color:var(--gold);opacity:.85;font:500 clamp(11px,1.15vw,16px) "Space Grotesk",sans-serif;letter-spacing:.5em;pointer-events:none;transform:translate(calc(var(--sx) * -1),calc(var(--sy) * -1));transition:transform 4s ease-in-out}
-    .burst{position:fixed;pointer-events:none;z-index:30;text-shadow:0 0 14px currentColor;animation:fly 1s cubic-bezier(.16,1,.3,1) forwards}
+    .hint{margin:1.8vh 0 0;color:#b4ad9a;font-weight:300;font-size:min(1.5vw,2.7vh);letter-spacing:.1em}
+    .footer{position:fixed;z-index:4;bottom:7.2vh;left:7vw;right:7vw;text-align:center;color:var(--gold);font:500 min(1.15vw,2.1vh) "Space Grotesk",sans-serif;letter-spacing:.45em;pointer-events:none;transform:translate(calc(var(--sx) * -1),calc(var(--sy) * -1));transition:transform 4s ease-in-out}
+    .burst{position:fixed;pointer-events:none;z-index:30;animation:fly 1s ease-out forwards}
 
-    @keyframes aurora{to{transform:translate(4%,3%) rotate(6deg) scale(1.06)}}
-    @keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+    @keyframes aurora{to{transform:translate(3%,2%) scale(1.05)}}
+    @keyframes sway{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
     @keyframes twinkle{to{opacity:.4}}
     @keyframes fall{to{transform:translateY(240px)}}
     @keyframes fallFar{to{transform:translateY(160px)}}
     @keyframes rise{to{transform:translateY(-260px)}}
     @keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
     @keyframes spinR{to{transform:translate(-50%,-50%) rotate(-360deg)}}
-    @keyframes blink{50%{opacity:.25}}
-    @keyframes sweep{0%,55%{left:-120%}100%{left:170%}}
-    @keyframes glow{0%,100%{box-shadow:0 0 0 4px rgba(255,241,201,.7),0 0 40px 8px rgba(232,199,118,.8),0 0 100px 24px rgba(232,199,118,.4)}50%{box-shadow:0 0 0 4px #fff,0 0 64px 16px rgba(255,227,168,.95),0 0 140px 40px rgba(232,199,118,.55)}}
-    @keyframes appear{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+    @keyframes sweep{0%,55%{transform:translateX(-200%) skewX(-22deg)}100%{transform:translateX(600%) skewX(-22deg)}}
+    @keyframes halo{0%,100%{opacity:.35}50%{opacity:.8}}
+    @keyframes appear{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
     @keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(0) rotate(220deg);opacity:0}}
-    @media(max-width:600px){.start{min-width:230px;min-height:58px;padding:0 24px;font-size:14px}.footer{font-size:9px;letter-spacing:.25em}}
+    @media(max-width:600px){.start{min-width:230px}.footer{font-size:9px;letter-spacing:.25em}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
   </style>
 </head>
 <body>
   <div id="stage">
     <div class="layer aurora"></div>
-    <div class="layer spot"></div>
-    <div class="layer spot two"></div>
+    <div class="layer beam"></div>
+    <div class="layer beam two"></div>
     <div class="layer stars"></div>
     <div class="layer stars b"></div>
     <div class="layer snow-far"></div>
@@ -118,7 +121,8 @@
           <h1>Welkom <span>binnen!</span></h1>
           <div class="subtitle" aria-live="polite"><p id="subtitle"></p></div>
           <div class="start-wrap">
-            <a class="start" id="start" href="https://Quispel.hesselh.workers.dev/score" autofocus>START SPEL <span class="arrow">→</span></a>
+            <a class="start" id="start" href="https://Quispel.hesselh.workers.dev/score" autofocus><span class="t">START SPEL</span> <span class="arrow">→</span></a>
+            <div class="halo"></div>
           </div>
           <p class="hint">Iedereen klaar? Dan kunnen we beginnen!</p>
         </div>
@@ -140,10 +144,17 @@
       function focusBtn() { try { btn.focus({ preventScroll: true }); } catch (e) { btn.focus(); } }
       window.addEventListener("load", focusBtn);
       document.addEventListener("visibilitychange", function () { if (!document.hidden) focusBtn(); });
-      document.addEventListener("focusout", function () { setTimeout(function () { if (!launching) focusBtn(); }, 50); });
+      // Alleen herstellen als de focus echt weg is (voorkomt geflikker)
+      document.addEventListener("focusout", function () {
+        setTimeout(function () { if (!launching && document.activeElement !== btn) focusBtn(); }, 100);
+      });
 
       function pad(n) { return n < 10 ? "0" + n : "" + n; }
-      function tick() { var d = new Date(); clock.innerHTML = pad(d.getHours()) + "<i>:</i>" + pad(d.getMinutes()); }
+      function tick() {
+        var d = new Date();
+        var t = pad(d.getHours()) + "<i>:</i>" + pad(d.getMinutes());
+        if (clock.getAttribute("data-t") !== t) { clock.setAttribute("data-t", t); clock.innerHTML = t; }
+      }
       tick(); setInterval(tick, 1000);
 
       var lines = [
