@@ -118,7 +118,7 @@ function renderTopics(state) {
     button.type = "button";
     button.className = `topic-tile${completed ? " completed" : ""}`;
     button.disabled = completed || state.status !== "lobby";
-    button.style.setProperty("--tile-color", topic.id === "atletiek" || topic.id === "fietsen" || topic.id === "schaatsen" ? "#e9a34b" : topic.id === "europa" || topic.id === "nederland" || topic.id === "regering" ? "#4a9cff" : topic.id === "bergen" || topic.id === "friesland" ? "#2dd4a4" : topic.id === "kerst" || topic.id === "oud-en-nieuw" ? "#fb7185" : "#a78bfa");
+    button.style.setProperty("--tile-color", topic.id === "atletiek" || topic.id === "fietsen" || topic.id === "schaatsen" ? "#e9a34b" : topic.id === "muziek" || topic.id === "nederland" || topic.id === "regering" ? "#4a9cff" : topic.id === "bergen" || topic.id === "friesland" ? "#2dd4a4" : topic.id === "kerst" || topic.id === "oud-en-nieuw" ? "#fb7185" : "#a78bfa");
     const icon = document.createElement("span");
     icon.className = "topic-icon";
     icon.textContent = topic.icon;
