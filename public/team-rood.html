@@ -4,26 +4,109 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#21090e">
-  <title>Team Rood — Buzzer</title>
+  <title>Team Rood — Kerstavond 2026</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/app.css">
+  <style>
+    /* Subtiele kerst-upgrades bovenop je bestaande app.css */
+    .phone-body {
+      position: relative;
+      overflow-x: hidden;
+      background-image: radial-gradient(circle at top, rgba(255, 215, 0, 0.08), transparent 60%);
+    }
+
+    /* Kerst-accent voor de titel */
+    .christmas-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .christmas-badge strong {
+      background: linear-gradient(90deg, #ffffff, #fde047);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.02em;
+    }
+
+    /* Sneeuwvlokken op de achtergrond (blokkeren geen kliks) */
+    .snowflakes {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .snowflake {
+      position: absolute;
+      top: -10%;
+      color: rgba(255, 255, 255, 0.25);
+      font-size: 1.1rem;
+      user-select: none;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      to { transform: translateY(110vh) rotate(360deg); }
+    }
+    .snowflake:nth-child(1) { left: 10%; animation-duration: 9s; animation-delay: 0s; }
+    .snowflake:nth-child(2) { left: 25%; animation-duration: 12s; animation-delay: 2s; font-size: 0.8rem; }
+    .snowflake:nth-child(3) { left: 45%; animation-duration: 8s; animation-delay: 4s; }
+    .snowflake:nth-child(4) { left: 65%; animation-duration: 11s; animation-delay: 1s; font-size: 1.3rem; }
+    .snowflake:nth-child(5) { left: 80%; animation-duration: 10s; animation-delay: 3s; font-size: 0.9rem; }
+    .snowflake:nth-child(6) { left: 92%; animation-duration: 13s; animation-delay: 5s; }
+
+    .phone-screen {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Rood-gouden glansrandje om de actieve buzzer */
+    .buzzer-button:not(:disabled) {
+      box-shadow: 0 0 30px rgba(244, 63, 94, 0.45), 0 0 12px rgba(250, 204, 21, 0.35);
+    }
+  </style>
 </head>
 <body class="phone-body team-red" data-team="red">
+  <!-- Subtiele sneeuw op de achtergrond -->
+  <div class="snowflakes" aria-hidden="true">
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❅</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❆</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❅</div>
+  </div>
+
   <main class="phone-screen">
     <header class="phone-header">
-      <a class="brand phone-brand" href="/host"><span class="brand-mark">Q<span>!</span></span><span><strong>QUIZ NIGHT</strong><small>LIVE QUIZ</small></span></a>
-      <div class="phone-connection"><span class="live-dot" id="phone-live-dot"></span><span id="phone-connection-label">Verbinden…</span></div>
+      <div class="brand phone-brand christmas-badge">
+        <span style="font-size: 1.4rem;">🎄</span>
+        <span>
+          <strong>KERSTAVOND 2026</strong>
+          <small style="color: #fde047;">✨ LIVE QUIZ</small>
+        </span>
+      </div>
+      <div class="phone-connection">
+        <span class="live-dot" id="phone-live-dot"></span>
+        <span id="phone-connection-label">Verbinden…</span>
+      </div>
     </header>
+
     <div class="phone-team-name"><span class="team-dot"></span> TEAM ROOD</div>
+
     <section class="phone-buzzer-wrap" id="buzzer-panel">
       <div class="phone-status" id="phone-status">Wacht op nieuw onderwerp...</div>
       <button class="buzzer-button" id="buzzer-button" type="button" disabled aria-label="Team ROOD buzzer">
-        <span class="buzzer-inner"><span class="buzzer-icon">⚡</span><strong id="buzzer-label">WACHT</strong><small id="buzzer-subtitle">OP HET SPELBORD</small></span>
+        <span class="buzzer-inner">
+          <span class="buzzer-icon">🔔</span>
+          <strong id="buzzer-label">WACHT</strong>
+          <small id="buzzer-subtitle">OP HET SPELBORD</small>
+        </span>
       </button>
-      <div class="phone-helper" id="phone-helper">Je buzzer wordt automatisch geactiveerd zodra de host de vraag start.</div>
+      <div class="phone-helper" id="phone-helper">Je buzzer wordt automatisch geactiveerd zodra Jonne Pieter & Hessel de vraag starten.</div>
     </section>
+
     <section class="phone-drawing-wrap hidden" id="drawing-panel">
       <div class="drawing-phone-heading">
         <span class="drawing-round-label" id="drawing-round-label">TEKENRONDE · 1 / 5</span>
@@ -38,15 +121,20 @@
       </div>
       <p class="drawing-phone-tip">Teken met je vinger op het witte vlak.</p>
     </section>
+
     <section class="flappy-phone-panel hidden" id="flappy-panel">
       <div class="flappy-phone-top"><span id="flappy-attempt-label">POGING 1 / 3</span><strong id="flappy-distance">0 m</strong></div>
-      <h1>Flappy Challenge</h1>
+      <h1>🎅 Flappy Kerst Challenge</h1>
       <p id="flappy-instruction">Tik op het scherm om te vliegen en ontwijk de buizen!</p>
       <canvas id="flappy-canvas" width="360" height="520" aria-label="Flappy spel"></canvas>
       <button class="button button-primary flappy-start-button" id="flappy-start" type="button">START POGING 1</button>
       <p class="flappy-best" id="flappy-best">Beste afstand: 0 m</p>
     </section>
-    <footer class="phone-footer"><span>TEAM ROOD</span><span id="phone-footer-instruction">ÉÉN DRUK · ÉÉN KANS</span></footer>
+
+    <footer class="phone-footer">
+      <span>❄️ TEAM ROOD</span>
+      <span id="phone-footer-instruction">ÉÉN DRUK · ÉÉN KANS</span>
+    </footer>
   </main>
   <script type="module" src="/phone.js"></script>
 </body>
