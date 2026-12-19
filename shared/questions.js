@@ -36,17 +36,18 @@ export const TOPICS = [
     ]
   },
   {
-    id: "muziek",
-    title: "Muziek",
-    icon: "🎤",
-    questions: [
-      { q: "Wat wordt hier gezongen?", a: "Rusland." },
-      { q: "Welk land heeft Bern als hoofdstad, gebruikt de Zwitserse frank en is geen lid van de Europese Unie?", a: "Zwitserland." },
-      { q: "In welk jaar kwamen de eurobankbiljetten en -munten in omloop?", a: "2002." },
-      { q: "Welke rivier stroomt door onder andere Duitsland, Oostenrijk, Slowakije en Hongarije en mondt uit in de Zwarte Zee?", a: "De Donau." },
-      { q: "Wat is de naam van het parlementaire orgaan van de Europese Unie waarvan de leden rechtstreeks worden gekozen?", a: "Het Europees Parlement." }
-    ]
-  },
+  id: "muziek",
+  title: "Muziek",
+  icon: "🎤",
+  questions: [
+    { q: "Flappie - Wat wordt er op de piep gezongen?", a: "Wat ik nu weet." },
+    { q: "Last Christmas - Wat wordt er op de piep gezongen?", a: "You still catch my eye." },
+    { q: "All I Want for Christmas Is You - Wat wordt er op de piep gezongen?", a: "And I dont care about the presents." },
+    { q: "Welk iconisch kerstnummer uit 1984 werd geschreven door Bob Geldof en Midge Ure voor het goede doel Band Aid?", a: "Do They Know It's Christmas?" },
+    { q: "Welke Nederlandse band scoorde in 2009 een grote kersthit met het nummer 'Being Alone at Christmas'?", a: "Miss Montreal." }
+  ]
+}
+,
   {
     id: "nederland",
     title: "Nederland",
