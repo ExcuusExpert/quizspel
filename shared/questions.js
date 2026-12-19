@@ -36,11 +36,11 @@ export const TOPICS = [
     ]
   },
   {
-    id: "europa",
-    title: "Europa",
-    icon: "🌍",
+    id: "muziek",
+    title: "Muziek",
+    icon: "🎤",
     questions: [
-      { q: "Welk land strekt zich uit over Europa en Azië en is qua totale oppervlakte het grootste land ter wereld?", a: "Rusland." },
+      { q: "Wat wordt hier gezongen?", a: "Rusland." },
       { q: "Welk land heeft Bern als hoofdstad, gebruikt de Zwitserse frank en is geen lid van de Europese Unie?", a: "Zwitserland." },
       { q: "In welk jaar kwamen de eurobankbiljetten en -munten in omloop?", a: "2002." },
       { q: "Welke rivier stroomt door onder andere Duitsland, Oostenrijk, Slowakije en Hongarije en mondt uit in de Zwarte Zee?", a: "De Donau." },
