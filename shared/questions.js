@@ -28,11 +28,11 @@ export const TOPICS = [
     title: "Schaatsen",
     icon: "⛸️",
     questions: [
-      { q: "Hoe lang is één ronde van een officiële langebaanschaatsbaan?", a: "400 meter." },
-      { q: "Hoe lang is de standaard shorttrackbaan ongeveer?", a: "111,12 meter." },
-      { q: "Hoeveel steden moet een deelnemer aan de Elfstedentocht aandoen?", a: "Elf steden." },
-      { q: "Wat is de kortste individuele afstand bij het olympisch langebaanschaatsen?", a: "De 500 meter." },
-      { q: "Welke Nederlandse stad is traditioneel de start- en finishplaats van de Elfstedentocht?", a: "Leeuwarden." }
+      { q: "Hoeveel wereldrecords staan er nu op Thialf?", a: "1 wereldrecord." },
+      { q: "Wanneer werd schaatsen een olympische sport?", a: "Mannen in 1924, vrouwen in 1960." },
+      { q: "Hoe dik is een standaard schaatsijzer bij langebaanschaatsen?", a: "1,1 millimeter." },
+      { q: "Wie is de 'Keizer van Thialf'?", a: "Sven Kramer." },
+      { q: "Welke 2 kleuren bandjes kan je dragen als je binnen start?", a: "Wit en geel." }
     ]
   },
   {
@@ -52,13 +52,14 @@ export const TOPICS = [
     title: "Nederland",
     icon: "🇳🇱",
     questions: [
-      { q: "Hoeveel provincies heeft Nederland?", a: "Twaalf." },
-      { q: "Welke twee provincies zijn met elkaar verbonden door de Afsluitdijk?", a: "Noord-Holland en Friesland." },
-      { q: "Wat is het hoogste punt van Europees Nederland?", a: "De Vaalserberg." },
-      { q: "In welk jaar reed de eerste Nederlandse trein tussen Amsterdam en Haarlem?", a: "1839." },
-      { q: "Welke zee ligt tussen de Nederlandse Waddeneilanden en het vasteland?", a: "De Waddenzee." }
+      { q: "Hoeveel provincies in Nederland grenzen aan de zee?", a: "5 provincies." },
+      { q: "Wat is de grootste gemeente qua oppervlakte?", a: "Súdwest-Fryslân." },
+      { q: "Wat is het hoogste punt van het Koninkrijk der Nederlanden?", a: "887 meter (Mount Scenery)." },
+      { q: "Aan hoeveel landen grenst het Koninkrijk der Nederlanden?", a: "3 landen." },
+      { q: "Welke provincie heeft de meeste inwoners na Noord- en Zuid-Holland?", a: "Noord-Brabant." }
     ]
-  },
+  }
+,
   {
     id: "regering",
     title: "De regering",
