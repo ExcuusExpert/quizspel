@@ -1,113 +1,1406 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="nl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#06080f">
-  <meta name="description" content="Welkom — Kerstavond 2026.">
-  <title>Welkom — Kerstavond 2026</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
-  <style>
-    :root{color-scheme:dark;--bg:#05070e;--text:#f7f8fc;--muted:#9aa6bb;--red:#fb4b61;--blue:#4a9cff;--green:#2dd4a4;--purple:#8b5cf6;font-family:"DM Sans",system-ui,sans-serif}
-    *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(circle at 50% 35%,#131b33 0%,#06080f 65%,#030408 100%);color:var(--text)}
-    body{min-height:100dvh;overflow:hidden;display:grid;place-items:center;position:relative;padding:24px;transition:transform .7s cubic-bezier(.4,0,.2,1),opacity .6s ease,filter .6s ease}
-    body.launching{transform:scale(1.16);opacity:0;filter:brightness(2.1)}
-    .vignette{position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(circle at 50% 50%,transparent 52%,rgba(2,3,8,.72) 100%)}
-    .spotlight{position:fixed;top:-25vh;left:50%;width:120vw;height:85vh;transform:translateX(-50%);pointer-events:none;background:conic-gradient(from 165deg at 50% 0%,transparent 0deg,rgba(255,217,139,.07) 14deg,transparent 28deg,rgba(139,197,255,.06) 42deg,transparent 55deg);filter:blur(30px);animation:spotSway 11s ease-in-out infinite alternate}
-    .ambient{position:fixed;width:54vw;height:54vw;max-width:860px;max-height:860px;border-radius:50%;filter:blur(125px);opacity:.26;pointer-events:none;animation:drift 13s ease-in-out infinite alternate}.red{background:#fa3453;left:-18vw;top:-18vh}.blue{background:#176ee8;right:-18vw;bottom:-18vh;animation-delay:-6s}.purple{background:#7848e8;width:38vw;height:38vw;left:34%;top:42%;opacity:.2;animation-duration:17s}
-    .aurora{position:fixed;inset:-25%;pointer-events:none;opacity:.25;filter:blur(75px);background:conic-gradient(from 120deg at 50% 50%,transparent 0deg,#2dd4a4 65deg,transparent 140deg,#8b5cf6 215deg,transparent 285deg,#fb4b61 335deg,transparent 360deg);animation:auroraSpin 26s linear infinite}
-    .stars{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 12% 20%,#fff9 50%,transparent 100%),radial-gradient(1.5px 1.5px at 78% 16%,#fff8 50%,transparent 100%),radial-gradient(2px 2px at 62% 72%,#fff8 50%,transparent 100%),radial-gradient(1.5px 1.5px at 25% 82%,#fff9 50%,transparent 100%),radial-gradient(2px 2px at 90% 58%,#fff7 50%,transparent 100%),radial-gradient(2.5px 2.5px at 48% 14%,#ffd98baa 50%,transparent 100%),radial-gradient(2px 2px at 33% 32%,#8bc5ff99 50%,transparent 100%);animation:twinkle 3.8s ease-in-out infinite alternate}
-    .snow{position:fixed;inset:-230px 0 0;pointer-events:none;opacity:.78;background-image:radial-gradient(3px 3px at 8% 12%,#fff9 45%,transparent 55%),radial-gradient(2px 2px at 24% 36%,#fff8 45%,transparent 55%),radial-gradient(3.5px 3.5px at 43% 8%,#fffc 45%,transparent 55%),radial-gradient(2px 2px at 66% 26%,#fff8 45%,transparent 55%),radial-gradient(3px 3px at 84% 17%,#fff9 45%,transparent 55%),radial-gradient(2px 2px at 94% 60%,#fff8 45%,transparent 55%);background-size:230px 230px;animation:snowfall 14s linear infinite}
-    .snow-far{position:fixed;inset:-160px 0 0;pointer-events:none;opacity:.38;background-image:radial-gradient(1.5px 1.5px at 15% 25%,#fff8 50%,transparent 60%),radial-gradient(1.5px 1.5px at 55% 65%,#fff8 50%,transparent 60%),radial-gradient(1.5px 1.5px at 82% 35%,#fff8 50%,transparent 60%);background-size:160px 160px;animation:snowfallFar 24s linear infinite}
-    .bokeh{position:fixed;inset:0 0 -260px;pointer-events:none;opacity:.45;background-image:radial-gradient(6px 6px at 18% 80%,#ffd98b55 0%,transparent 70%),radial-gradient(8px 8px at 74% 88%,#ff829244 0%,transparent 70%),radial-gradient(5px 5px at 42% 92%,#ffd98b66 0%,transparent 70%),radial-gradient(7px 7px at 88% 76%,#8bc5ff44 0%,transparent 70%);background-size:260px 260px;animation:emberRise 19s linear infinite}
-    .wrap{position:relative;z-index:4;width:min(1020px,calc(100% - 48px));text-align:center;padding:36px 20px 44px;animation:appear 1.15s cubic-bezier(.16,1,.3,1) both}
-    .brand{display:inline-flex;align-items:center;gap:11px;margin-bottom:clamp(38px,8vh,78px);color:var(--text);text-align:left}.brand-mark{display:grid;place-items:center;width:45px;height:45px;border-radius:14px;background:linear-gradient(145deg,#fc5368,#8b4ef4 58%,#358ef9);font:800 23px "Space Grotesk";box-shadow:0 8px 30px #7857f455}.brand strong,.brand small{display:block}.brand strong{font:700 15px "Space Grotesk";letter-spacing:1.3px}.brand small{margin-top:3px;color:#8995aa;font-size:9px;font-weight:800;letter-spacing:2.5px}
-    .eyebrow{display:inline-flex;align-items:center;gap:14px;padding:11px 22px;border:1px solid #ffd98b55;border-radius:99px;background:linear-gradient(180deg,#ffffff16,#ffffff06);backdrop-filter:blur(12px);box-shadow:0 10px 36px #00000066,0 0 24px #ffd98b1a,inset 0 1px 0 #ffffff33;color:#f8ebd0;font-size:clamp(12px,1.2vw,15px);font-weight:800;letter-spacing:3.2px}.eyebrow:before,.eyebrow:after{content:"✦";color:#ffd98b;font-size:14px;animation:pulseStar 2.2s ease-in-out infinite}
-    h1{margin:24px 0 16px;font:700 clamp(62px,11.2vw,134px)/.94 "Space Grotesk",sans-serif;letter-spacing:-.075em;text-shadow:0 18px 65px #000c}h1 span{display:block;background:linear-gradient(100deg,#fff 4%,#ffe09e 28%,#ff7a8f 55%,#8bc5ff 82%,#fff 100%);background-size:220% auto;background-clip:text;-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 34px #ffcf7744);animation:shine 5.5s linear infinite}
-    .subtitle{margin:0 auto;color:#c2cde0;font-size:clamp(18px,2.4vw,26px);line-height:1.65;max-width:780px}.subtitle strong{color:#fff;font-weight:700;text-shadow:0 0 28px #ffd98b77}
-    .sparkle-row{display:flex;justify-content:center;gap:clamp(28px,6vw,76px);margin:38px 0 36px;color:#dce5f6;font-size:clamp(26px,4vw,40px)}.sparkle-row span{display:inline-block;animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 0 14px currentColor)}.sparkle-row span:nth-child(2){animation-delay:-1s;color:#ffd98b}.sparkle-row span:nth-child(3){animation-delay:-2s;color:#ff8292}.sparkle-row span:nth-child(4){animation-delay:-.5s;color:#8bc5ff}.sparkle-row span:nth-child(5){animation-delay:-1.5s;color:#8de6ca}
-    .start-shell{position:relative;display:inline-flex;padding:3px;border-radius:23px;margin:20px auto 0;overflow:hidden;box-shadow:0 22px 65px #7653f277,0 0 40px #ffd98b33}
-    .start-shell::before{content:"";position:absolute;inset:-120%;background:conic-gradient(from 0deg,#ffd98b,#ff6b81,#8b5cf6,#4a9cff,#2dd4a4,#ffd98b);animation:spinBorder 3.6s linear infinite}
-    .start{position:relative;z-index:5;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:18px;min-width:300px;min-height:74px;padding:0 42px;border:none;border-radius:20px;color:#fff;text-decoration:none;background:linear-gradient(105deg,#f64c65,#8454f4 58%,#397df3);box-shadow:inset 0 1px 0 #ffffff66;font-size:clamp(16px,1.5vw,19px);font-weight:900;letter-spacing:2.4px;transition:transform .25s cubic-bezier(.2,.9,.3,1.3),filter .2s}
-    .start::before{content:"";position:absolute;top:0;left:-120%;width:60%;height:100%;background:linear-gradient(115deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-22deg);animation:btnSweep 3.8s ease-in-out infinite}
-    .start:hover,.start:focus{transform:scale(1.04);filter:brightness(1.16);outline:none}.start:active{transform:scale(.98)}.arrow{font-size:25px;transition:transform .25s}.start:hover .arrow,.start:focus .arrow{transform:translateX(8px)}
-    .hint{margin:20px 0 0;color:#99a6be;font-size:clamp(13px,1.2vw,16px);letter-spacing:.4px}.footer{position:fixed;z-index:4;bottom:34px;left:24px;right:24px;text-align:center;color:#8595ae;font-size:clamp(11px,1vw,13px);font-weight:800;letter-spacing:3.4px;pointer-events:none}
-    .orbit{position:fixed;z-index:1;left:50%;top:48%;width:min(78vw,720px);aspect-ratio:1;border:1px solid #ffffff10;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;animation:rotate 58s linear infinite}.orbit:before,.orbit:after{content:"";position:absolute;width:11px;height:11px;border-radius:50%;background:#ffcf77;box-shadow:0 0 26px #ffcf77,0 0 50px #ffcf7799;top:12%;left:17%}.orbit:after{width:9px;height:9px;background:#75baff;box-shadow:0 0 24px #75baff,0 0 45px #75baff99;top:78%;left:84%}
-    .orbit-outer{position:fixed;z-index:1;left:50%;top:48%;width:min(96vw,980px);aspect-ratio:1;border:1px dashed #ffffff09;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;animation:rotateReverse 90s linear infinite}
-    .burst{position:fixed;pointer-events:none;z-index:30;font-size:26px;text-shadow:0 0 16px currentColor;animation:sparkFly .95s cubic-bezier(.16,1,.3,1) forwards}
-    @keyframes drift{to{transform:translate(8vw,7vh) scale(1.14)}}@keyframes spotSway{from{transform:translateX(-54%) rotate(-4deg)}to{transform:translateX(-46%) rotate(4deg)}}@keyframes auroraSpin{to{transform:rotate(360deg) scale(1.1)}}@keyframes twinkle{to{opacity:.45;transform:scale(1.025)}}@keyframes pulseStar{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:1;transform:scale(1.3)}}@keyframes snowfall{to{transform:translateY(230px)}}@keyframes snowfallFar{to{transform:translateY(160px)}}@keyframes emberRise{to{transform:translateY(-260px)}}@keyframes shine{to{background-position:220% center}}@keyframes spinBorder{to{transform:rotate(360deg)}}@keyframes btnSweep{0%,55%{left:-120%}100%{left:165%}}@keyframes bob{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-14px) rotate(8deg)}}@keyframes rotate{to{transform:translate(-50%,-50%) rotate(360deg)}}@keyframes rotateReverse{to{transform:translate(-50%,-50%) rotate(-360deg)}}@keyframes appear{from{opacity:0;transform:translateY(28px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes sparkFly{to{transform:translate(var(--dx),var(--dy)) scale(0) rotate(220deg);opacity:0}}
-    @media(max-width:600px){.start{min-width:220px;min-height:52px;padding:0 17px;font-size:10px}.sparkle-row{margin:30px 0 34px}.footer{font-size:8px;letter-spacing:1.8px;bottom:16px}.orbit{width:110vw}}
-    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
-  </style>
-</head>
-<body>
-  <div class="vignette"></div>
-  <div class="spotlight"></div>
-  <div class="aurora"></div>
-  <div class="ambient red"></div><div class="ambient blue"></div><div class="ambient purple"></div>
-  <div class="stars"></div><div class="snow-far"></div><div class="snow"></div><div class="bokeh"></div>
-  <div class="orbit"></div><div class="orbit-outer"></div>
-  <main class="wrap">
-    <div class="eyebrow">KERSTAVOND 2026</div>
-    <h1>Welkom <span>binnen!</span></h1>
-    <p class="subtitle">Gezelligheid gegarandeerd, maar wat we precies gaan doen…<br><strong>blijft nog even geheim.</strong></p>
-    <div class="start-shell">
-      <a class="start" href="https://workers.dev" autofocus>START SPEL <span class="arrow">→</span></a>
-    </div>
-    <div class="sparkle-row" aria-hidden="true"><span>✦</span><span>❄</span><span>★</span><span>❄</span><span>✦</span></div>
-    <p class="hint">Iedereen klaar? Dan kunnen we beginnen!</p>
-  </main>
-  <footer class="footer">DE LYTSE WIERREN · KERSTAVOND 2026</footer>
-  <script>
-    const btn = document.querySelector(".start");
-    window.addEventListener("load", () => btn?.focus());
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#05070e">
+<meta name="description" content="Een bijzondere en sfeervolle kerstavond in De Lytse Wierren. Kerstavond 2026.">
+<title>Kerstavond 2026 | De Lytse Wierren</title>
 
-    function playShowChime() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const notes = [523.25, 659.25, 783.99, 1046.5];
-        notes.forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.085);
-          gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.085);
-          gain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + idx * 0.085 + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.085 + 0.55);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + idx * 0.085);
-          osc.stop(ctx.currentTime + idx * 0.085 + 0.6);
-        });
-      } catch (e) {}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --bg: #05070e;
+    --gold: #f9d99a;
+    --gold-light: #fff1c9;
+    --white: #ffffff;
+    --muted: #b0b9ca;
+    --red: #ff657c;
+    --blue: #70b8ff;
+    --purple: #a78bfa;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+}
+
+body {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100dvh;
+    color: var(--white);
+    font-family: "DM Sans", sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    isolation: isolate;
+    padding: 5vh 6vw;
+    transition:
+        transform .8s cubic-bezier(.16,1,.3,1),
+        filter .8s ease,
+        opacity .8s ease;
+}
+
+body.launching {
+    transform: scale(1.13);
+    filter: brightness(2.2);
+    opacity: 0;
+}
+
+/* =====================================
+   ACHTERGROND
+===================================== */
+
+.background {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: -10;
+    background:
+        radial-gradient(
+            ellipse at 50% 40%,
+            #182039 0%,
+            #0b1020 37%,
+            #05070e 78%
+        );
+}
+
+.aurora {
+    position: absolute;
+    width: 150%;
+    height: 120%;
+    top: -40%;
+    left: -25%;
+    background:
+        conic-gradient(
+            from 120deg,
+            transparent,
+            #1a967c33,
+            transparent,
+            #7650c944,
+            transparent,
+            #d34b6a22,
+            transparent
+        );
+    filter: blur(100px);
+    opacity: .8;
+    animation: aurora 35s linear infinite;
+}
+
+.aurora-two {
+    position: absolute;
+    width: 90%;
+    height: 90%;
+    left: 5%;
+    top: 10%;
+    background:
+        radial-gradient(
+            ellipse,
+            #1b7c8b30,
+            transparent 70%
+        );
+    filter: blur(100px);
+    animation: auroraDrift 18s ease-in-out infinite alternate;
+}
+
+.glow {
+    position: absolute;
+    width: 55vw;
+    height: 55vw;
+    max-width: 900px;
+    max-height: 900px;
+    border-radius: 50%;
+    filter: blur(110px);
+    opacity: .19;
+    animation: glowMove 18s ease-in-out infinite alternate;
+}
+
+.glow.gold {
+    background: #d99a40;
+    top: -35%;
+    left: -15%;
+}
+
+.glow.red {
+    background: #d92e62;
+    bottom: -40%;
+    right: -15%;
+    animation-delay: -7s;
+}
+
+.glow.blue {
+    background: #365fdc;
+    top: 30%;
+    right: -35%;
+    animation-delay: -11s;
+}
+
+.spotlights {
+    position: absolute;
+    inset: 0;
+    background:
+        conic-gradient(
+            from 160deg at 50% -10%,
+            transparent 0deg,
+            #ffe4a018 20deg,
+            transparent 40deg,
+            #8dbaff14 65deg,
+            transparent 85deg
+        );
+    filter: blur(30px);
+    animation: spotlightMove 14s ease-in-out infinite alternate;
+}
+
+.vignette {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(
+            ellipse at center,
+            transparent 30%,
+            #02040bb0 100%
+        );
+}
+
+/* =====================================
+   STERREN
+===================================== */
+
+.stars {
+    position: absolute;
+    inset: 0;
+    background-image:
+        radial-gradient(2px 2px at 10% 20%, #fff 50%, transparent),
+        radial-gradient(2px 2px at 22% 72%, #ffe6ae 50%, transparent),
+        radial-gradient(2px 2px at 38% 15%, #fff 50%, transparent),
+        radial-gradient(2px 2px at 52% 82%, #fff 50%, transparent),
+        radial-gradient(2px 2px at 68% 28%, #fff 50%, transparent),
+        radial-gradient(2px 2px at 83% 65%, #ffe6ae 50%, transparent),
+        radial-gradient(2px 2px at 94% 18%, #fff 50%, transparent),
+        radial-gradient(1px 1px at 17% 48%, #fff 50%, transparent),
+        radial-gradient(1px 1px at 75% 88%, #fff 50%, transparent),
+        radial-gradient(1px 1px at 45% 45%, #fff 50%, transparent);
+    background-size: 100% 100%;
+    opacity: .65;
+    animation: starTwinkle 5s ease-in-out infinite alternate;
+}
+
+/* =====================================
+   SNEEUW
+===================================== */
+
+.snow {
+    position: absolute;
+    inset: -200px 0 0;
+    background-image:
+        radial-gradient(3px 3px at 20px 30px, #ffffffcc 50%, transparent),
+        radial-gradient(2px 2px at 90px 100px, #ffffff99 50%, transparent),
+        radial-gradient(3px 3px at 180px 70px, #ffffffaa 50%, transparent),
+        radial-gradient(2px 2px at 250px 160px, #ffffff99 50%, transparent),
+        radial-gradient(4px 4px at 300px 40px, #ffffffbb 50%, transparent);
+    background-size: 340px 230px;
+    animation: snowfall 16s linear infinite;
+    opacity: .48;
+}
+
+.snow.far {
+    background-size: 190px 160px;
+    opacity: .23;
+    transform: scale(.8);
+    animation: snowfall 28s linear infinite;
+    animation-delay: -10s;
+}
+
+/* =====================================
+   GOUDEN BOKEH
+===================================== */
+
+.bokeh {
+    position: absolute;
+    inset: 0;
+    background-image:
+        radial-gradient(circle, #ffdb8d55 0%, transparent 65%),
+        radial-gradient(circle, #ff809144 0%, transparent 65%),
+        radial-gradient(circle, #8cbcff44 0%, transparent 65%);
+    background-size: 190px 190px, 250px 250px, 300px 300px;
+    background-position: 20% 90%, 80% 80%, 50% 100%;
+    animation: bokehRise 22s linear infinite;
+    opacity: .55;
+}
+
+/* =====================================
+   CIRKELS
+===================================== */
+
+.orbit {
+    position: absolute;
+    width: min(90vw, 1000px);
+    aspect-ratio: 1;
+    border: 1px solid #ffffff0a;
+    border-radius: 50%;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    animation: orbit 80s linear infinite;
+}
+
+.orbit::before {
+    content: "";
+    position: absolute;
+    left: 14%;
+    top: 14%;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 25px 8px #f9d99a66;
+}
+
+.orbit-two {
+    width: min(110vw, 1250px);
+    border-style: dashed;
+    opacity: .5;
+    animation: orbitReverse 110s linear infinite;
+}
+
+/* =====================================
+   HOOFDCONTENT
+===================================== */
+
+.content {
+    width: 100%;
+    max-width: 1150px;
+    position: relative;
+    z-index: 5;
+    text-align: center;
+    animation: enter .9s cubic-bezier(.16,1,.3,1) both;
+}
+
+/* =====================================
+   BADGE EN KLOK
+===================================== */
+
+.topline {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: clamp(35px, 7vh, 75px);
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 24px;
+    border: 1px solid #f9d99a55;
+    border-radius: 100px;
+    background: #ffffff0b;
+    backdrop-filter: blur(20px);
+    color: var(--gold-light);
+    font-family: "Space Grotesk", sans-serif;
+    font-size: clamp(11px, 1.15vw, 15px);
+    font-weight: 700;
+    letter-spacing: 3px;
+    box-shadow:
+        0 0 35px #f9d99a0c,
+        inset 0 1px 0 #ffffff20;
+}
+
+.badge::before {
+    content: "✦";
+    color: var(--gold);
+}
+
+.clock {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 100px;
+    padding: 12px 20px;
+    border: 1px solid #ffffff20;
+    border-radius: 100px;
+    background: #ffffff0a;
+    backdrop-filter: blur(20px);
+    color: #fff;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: clamp(15px, 1.5vw, 19px);
+    font-weight: 600;
+    letter-spacing: 2px;
+    font-variant-numeric: tabular-nums;
+    box-shadow: inset 0 1px 0 #ffffff20;
+}
+
+/* =====================================
+   TITEL
+===================================== */
+
+h1 {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: clamp(65px, 10.5vw, 145px);
+    font-weight: 700;
+    line-height: .96;
+    letter-spacing: -.075em;
+    margin-bottom: 30px;
+    text-shadow: 0 15px 70px #000b;
+}
+
+h1 span {
+    display: block;
+    padding-bottom: 8px;
+    background: linear-gradient(
+        105deg,
+        #ffffff 5%,
+        #ffe8b7 28%,
+        #e9bd73 48%,
+        #fff4d8 65%,
+        #f6a8b7 85%,
+        #ffffff 100%
+    );
+    background-size: 250% auto;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 30px #f9d99a30);
+    animation: titleShine 7s linear infinite;
+}
+
+/* =====================================
+   WISSELENDE TEKST
+===================================== */
+
+.subtitle-container {
+    max-width: 850px;
+    min-height: 92px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0 15px;
+}
+
+.subtitle {
+    color: #d4dbea;
+    font-size: clamp(17px, 2.15vw, 25px);
+    line-height: 1.7;
+    font-weight: 400;
+    transition: opacity .65s ease, transform .65s ease;
+    text-shadow: 0 2px 20px #0008;
+}
+
+.subtitle.changing {
+    opacity: 0;
+    transform: translateY(12px);
+}
+
+.subtitle strong {
+    color: var(--gold-light);
+    font-weight: 700;
+}
+
+/* =====================================
+   DECORATIEVE STERREN
+===================================== */
+
+.decorations {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: clamp(35px, 6vw, 80px);
+    margin: 30px 0 34px;
+    font-size: clamp(25px, 3.3vw, 39px);
+}
+
+.decorations span {
+    animation: float 4s ease-in-out infinite;
+    filter: drop-shadow(0 0 15px currentColor);
+}
+
+.decorations span:nth-child(1) {
+    color: #f9d99a;
+}
+
+.decorations span:nth-child(2) {
+    color: #83bfff;
+    animation-delay: -1s;
+}
+
+.decorations span:nth-child(3) {
+    color: #ff8c9b;
+    animation-delay: -2s;
+}
+
+.decorations span:nth-child(4) {
+    color: #a78bfa;
+    animation-delay: -.5s;
+}
+
+.decorations span:nth-child(5) {
+    color: #f9d99a;
+    animation-delay: -1.5s;
+}
+
+/* =====================================
+   STARTKNOP
+===================================== */
+
+.button-container {
+    display: inline-block;
+    position: relative;
+    padding: 3px;
+    border-radius: 23px;
+    margin-top: 5px;
+    isolation: isolate;
+    box-shadow:
+        0 0 35px #f9d99a30,
+        0 20px 70px #0009;
+}
+
+.button-container::before {
+    content: "";
+    position: absolute;
+    inset: -150%;
+    z-index: -1;
+    background: conic-gradient(
+        from 0deg,
+        #f9d99a,
+        #ffffff,
+        #d89d4c,
+        #ff8296,
+        #8d7aff,
+        #70b8ff,
+        #f9d99a
+    );
+    animation: borderRotate 4s linear infinite;
+}
+
+.start-button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    min-width: 340px;
+    min-height: 78px;
+    padding: 0 42px;
+    overflow: hidden;
+    border-radius: 20px;
+    border: 1px solid #ffffff40;
+    text-decoration: none;
+    color: #17111a;
+    background: linear-gradient(
+        110deg,
+        #fff0c8 0%,
+        #e8bc73 40%,
+        #ffdfa0 75%,
+        #fff4d9 100%
+    );
+    background-size: 200% auto;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: clamp(16px, 1.5vw, 19px);
+    font-weight: 700;
+    letter-spacing: 3px;
+    box-shadow:
+        0 0 25px #f9d99a55,
+        inset 0 2px 2px #ffffffbb,
+        inset 0 -3px 8px #8e592c33;
+    transition:
+        transform .25s ease,
+        box-shadow .25s ease,
+        filter .25s ease;
+    animation: goldMove 6s ease infinite;
+}
+
+.start-button::before {
+    content: "";
+    position: absolute;
+    left: -120%;
+    top: 0;
+    width: 55%;
+    height: 100%;
+    background: linear-gradient(
+        100deg,
+        transparent,
+        #ffffffa8,
+        transparent
+    );
+    transform: skewX(-25deg);
+    animation: buttonShine 4s ease-in-out infinite;
+}
+
+.start-button:hover,
+.start-button:focus {
+    outline: none;
+    transform: scale(1.045);
+    filter: brightness(1.12);
+    box-shadow:
+        0 0 0 4px #f9d99a55,
+        0 0 0 9px #f9d99a22,
+        0 0 55px #f9d99a99,
+        0 25px 75px #000a,
+        inset 0 2px 2px #ffffffcc;
+}
+
+.start-button:focus-visible {
+    outline: 4px solid #ffffff;
+    outline-offset: 9px;
+}
+
+.start-button:active {
+    transform: scale(.97);
+}
+
+.button-text {
+    position: relative;
+    z-index: 2;
+}
+
+.arrow {
+    position: relative;
+    z-index: 2;
+    font-size: 26px;
+    transition: transform .3s ease;
+}
+
+.start-button:hover .arrow,
+.start-button:focus .arrow {
+    transform: translateX(9px);
+}
+
+/* =====================================
+   TEKST ONDER KNOP
+===================================== */
+
+.hint {
+    margin-top: 22px;
+    color: #aeb8c9;
+    font-size: clamp(13px, 1.2vw, 16px);
+    letter-spacing: .5px;
+    text-shadow: 0 2px 15px #000;
+}
+
+/* =====================================
+   FOOTER
+===================================== */
+
+.footer {
+    position: fixed;
+    bottom: 4.5%;
+    left: 6%;
+    right: 6%;
+    text-align: center;
+    color: #8c9ab0;
+    font-size: clamp(10px, 1vw, 13px);
+    font-weight: 700;
+    letter-spacing: 3.5px;
+    z-index: 5;
+    pointer-events: none;
+}
+
+/* =====================================
+   EXTRA LICHTRAND
+===================================== */
+
+.bottom-glow {
+    position: fixed;
+    bottom: -200px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 70vw;
+    height: 300px;
+    border-radius: 50%;
+    background: #e4a957;
+    filter: blur(130px);
+    opacity: .13;
+    pointer-events: none;
+}
+
+/* =====================================
+   EXPLOSIE-EFFECT
+===================================== */
+
+.burst {
+    position: fixed;
+    z-index: 100;
+    pointer-events: none;
+    font-size: var(--size, 24px);
+    color: var(--color);
+    text-shadow: 0 0 15px currentColor, 0 0 35px currentColor;
+    animation: burstFly var(--duration, 1.3s) cubic-bezier(.12,.75,.3,1) forwards;
+}
+
+.flash {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: radial-gradient(
+        circle at var(--x) var(--y),
+        #fff9dbaa,
+        #f9d99a44 15%,
+        transparent 60%
+    );
+    pointer-events: none;
+    animation: flashOut .8s ease forwards;
+}
+
+/* =====================================
+   ANIMATIES
+===================================== */
+
+@keyframes aurora {
+    to { transform: rotate(360deg) scale(1.15); }
+}
+
+@keyframes auroraDrift {
+    from { transform: translate(-5%, -4%) scale(1); }
+    to { transform: translate(7%, 8%) scale(1.2); }
+}
+
+@keyframes glowMove {
+    to { transform: translate(8vw, 6vh) scale(1.15); }
+}
+
+@keyframes spotlightMove {
+    from { transform: rotate(-5deg); }
+    to { transform: rotate(5deg); }
+}
+
+@keyframes starTwinkle {
+    from { opacity: .35; }
+    to { opacity: .85; }
+}
+
+@keyframes snowfall {
+    to { transform: translateY(230px); }
+}
+
+@keyframes bokehRise {
+    to { transform: translateY(-250px); }
+}
+
+@keyframes orbit {
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes orbitReverse {
+    to { transform: translate(-50%, -50%) rotate(-360deg); }
+}
+
+@keyframes titleShine {
+    to { background-position: 250% center; }
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0) rotate(-5deg); }
+    50% { transform: translateY(-13px) rotate(7deg); }
+}
+
+@keyframes borderRotate {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes goldMove {
+    0%, 100% { background-position: 0% center; }
+    50% { background-position: 100% center; }
+}
+
+@keyframes buttonShine {
+    0%, 55% { left: -120%; }
+    100% { left: 170%; }
+}
+
+@keyframes enter {
+    from {
+        opacity: 0;
+        transform: translateY(35px) scale(.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes burstFly {
+    0% {
+        opacity: 1;
+        transform: translate(0,0) scale(.4) rotate(0);
+    }
+    20% {
+        opacity: 1;
+        transform: translate(
+            calc(var(--dx) * .2),
+            calc(var(--dy) * .2)
+        ) scale(1.3) rotate(70deg);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(var(--dx),var(--dy)) scale(0) rotate(260deg);
+    }
+}
+
+@keyframes flashOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+/* =====================================
+   TV EN MOBIELE SCHERMEN
+===================================== */
+
+@media (max-width: 700px) {
+    body {
+        padding: 25px;
     }
 
-    btn?.addEventListener("click", (e) => {
-      e.preventDefault();
-      playShowChime();
-      const rect = btn.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const icons = ["✦", "★", "❄", "✨"];
-      const colors = ["#ffd98b", "#ff8292", "#8bc5ff", "#8de6ca", "#ffffff"];
-      for (let i = 0; i < 36; i++) {
-        const s = document.createElement("span");
-        s.className = "burst";
-        s.textContent = icons[i % icons.length];
-        s.style.left = cx + "px";
-        s.style.top = cy + "px";
-        s.style.color = colors[i % colors.length];
-        const angle = (Math.PI * 2 * i) / 36 + (Math.random() - 0.5) * 0.25;
-        const dist = 160 + Math.random() * 320;
-        s.style.setProperty("--dx", Math.cos(angle) * dist + "px");
-        s.style.setProperty("--dy", Math.sin(angle) * dist + "px");
-        document.body.appendChild(s);
-      }
-      document.body.classList.add("launching");
-      setTimeout(() => { window.location.href = btn.href; }, 580);
+    .topline {
+        flex-wrap: wrap;
+        margin-bottom: 45px;
+    }
+
+    h1 {
+        font-size: clamp(55px, 13vw, 85px);
+    }
+
+    .subtitle-container {
+        min-height: 110px;
+    }
+
+    .start-button {
+        min-width: 260px;
+        min-height: 64px;
+        padding: 0 24px;
+        font-size: 14px;
+    }
+
+    .footer {
+        font-size: 9px;
+        letter-spacing: 2px;
+        bottom: 20px;
+    }
+
+    .decorations {
+        margin: 22px 0;
+    }
+}
+
+@media (min-width: 1600px) {
+    .content {
+        max-width: 1350px;
+    }
+
+    h1 {
+        font-size: clamp(120px, 10vw, 175px);
+    }
+}
+
+@media (max-height: 650px) {
+    .topline {
+        margin-bottom: 20px;
+    }
+
+    h1 {
+        font-size: clamp(55px, 9vw, 100px);
+        margin-bottom: 15px;
+    }
+
+    .subtitle-container {
+        min-height: 65px;
+    }
+
+    .decorations {
+        margin: 15px 0;
+    }
+
+    .start-button {
+        min-height: 60px;
+    }
+
+    .footer {
+        bottom: 2%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ACHTERGROND -->
+
+<div class="background">
+    <div class="aurora"></div>
+    <div class="aurora-two"></div>
+
+    <div class="glow gold"></div>
+    <div class="glow red"></div>
+    <div class="glow blue"></div>
+
+    <div class="spotlights"></div>
+    <div class="stars"></div>
+
+    <div class="snow far"></div>
+    <div class="snow"></div>
+
+    <div class="bokeh"></div>
+
+    <div class="orbit"></div>
+    <div class="orbit orbit-two"></div>
+
+    <div class="vignette"></div>
+</div>
+
+<div class="bottom-glow"></div>
+
+<!-- HOOFDSCHERM -->
+
+<main class="content">
+
+    <!-- BADGE + KLOK -->
+
+    <div class="topline">
+
+        <div class="badge">
+            KERSTAVOND 2026
+        </div>
+
+        <div class="clock" id="clock">
+            00:00
+        </div>
+
+    </div>
+
+    <!-- TITEL -->
+
+    <h1>
+        Welkom
+        <span>binnen!</span>
+    </h1>
+
+    <!-- WISSELENDE TEKST -->
+
+    <div class="subtitle-container">
+        <p class="subtitle" id="subtitle">
+            Gezelligheid gegarandeerd, maar wat we precies gaan doen… blijft nog even geheim.
+        </p>
+    </div>
+
+    <!-- DECORATIE -->
+
+    <div class="decorations" aria-hidden="true">
+        <span>✦</span>
+        <span>❄</span>
+        <span>★</span>
+        <span>✧</span>
+        <span>✦</span>
+    </div>
+
+    <!-- STARTKNOP -->
+
+    <div class="button-container">
+
+        <a
+            id="startButton"
+            class="start-button"
+            href="https://Quizspel.hesselh.workers.dev/score"
+            autofocus
+        >
+            <span class="button-text">START SPEL</span>
+            <span class="arrow">→</span>
+        </a>
+
+    </div>
+
+    <!-- ONDERTITEL -->
+
+    <p class="hint">
+        Iedereen klaar? Dan kunnen we beginnen!
+    </p>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer class="footer" id="footer">
+    DE LYTSE WIERREN · KERSTAVOND 2026
+</footer>
+
+<script>
+/* =====================================
+   LIVE KLOK
+===================================== */
+
+const clock = document.getElementById("clock");
+
+function updateClock() {
+    const now = new Date();
+
+    const hours = String(now.getHours()).padStart(2, "0");
+    const minutes = String(now.getMinutes()).padStart(2, "0");
+
+    clock.textContent = `${hours}:${minutes}`;
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+
+
+/* =====================================
+   WISSELENDE GEHEIMZINNIGE TEKSTEN
+===================================== */
+
+const messages = [
+    "Gezelligheid gegarandeerd, maar wat we precies gaan doen… blijft nog even geheim.",
+
+    "Pak alvast een lekker drankje, zoek een fijn plekje en geniet van de avond.",
+
+    "Een avond vol gezelligheid, verrassingen en mooie momenten staat voor de deur.",
+
+    "De sfeer zit er al goed in… maar het leukste moet nog komen.",
+
+    "Maak het jezelf gemakkelijk, geniet van de mensen om je heen en laat je verrassen.",
+
+    "Er staat iets bijzonders op het programma. Nog heel even geduld…",
+
+    "De lichtjes branden, de sfeer is compleet en iedereen is bijna klaar.",
+
+    "Blijf gezellig zitten, geniet van de avond… binnenkort wordt alles duidelijk."
+];
+
+const subtitle = document.getElementById("subtitle");
+
+let messageIndex = 0;
+
+function changeMessage() {
+
+    subtitle.classList.add("changing");
+
+    setTimeout(() => {
+
+        messageIndex = (messageIndex + 1) % messages.length;
+
+        subtitle.textContent = messages[messageIndex];
+
+        subtitle.classList.remove("changing");
+
+    }, 650);
+}
+
+setInterval(changeMessage, 14000);
+
+
+/* =====================================
+   TV-AFSTANDSBEDIENING: FOCUS
+===================================== */
+
+const button = document.getElementById("startButton");
+
+window.addEventListener("load", () => {
+
+    setTimeout(() => {
+        button.focus();
+    }, 500);
+
+});
+
+window.addEventListener("pageshow", () => {
+
+    setTimeout(() => {
+        button.focus();
+    }, 300);
+
+});
+
+
+/* =====================================
+   SCREEN WAKE LOCK
+===================================== */
+
+let wakeLock = null;
+
+async function requestWakeLock() {
+
+    if (!("wakeLock" in navigator)) {
+        return;
+    }
+
+    try {
+
+        if (document.visibilityState !== "visible") {
+            return;
+        }
+
+        if (wakeLock && !wakeLock.released) {
+            return;
+        }
+
+        wakeLock = await navigator.wakeLock.request("screen");
+
+        wakeLock.addEventListener("release", () => {
+            wakeLock = null;
+        });
+
+    } catch (error) {
+        console.log("Wake Lock niet beschikbaar:", error);
+    }
+}
+
+requestWakeLock();
+
+document.addEventListener("visibilitychange", () => {
+
+    if (document.visibilityState === "visible") {
+        requestWakeLock();
+    }
+
+});
+
+
+/* =====================================
+   SUBTIELE OLED PIXEL-SHIFT
+===================================== */
+
+let shiftIndex = 0;
+
+const shiftTargets = [
+    document.querySelector(".content"),
+    document.getElementById("footer")
+];
+
+const shifts = [
+    [0, 0],
+    [1, 0],
+    [0, 1],
+    [-1, 0],
+    [0, -1],
+    [1, 1],
+    [-1, 0],
+    [0, 0]
+];
+
+function pixelShift() {
+
+    shiftIndex = (shiftIndex + 1) % shifts.length;
+
+    const [x, y] = shifts[shiftIndex];
+
+    shiftTargets.forEach(element => {
+
+        element.style.translate = `${x}px ${y}px`;
+
     });
-  </script>
+
+}
+
+setInterval(pixelShift, 45000);
+
+
+/* =====================================
+   SHOW-AKKOORD
+===================================== */
+
+let audioContext = null;
+
+function playShowChime() {
+
+    try {
+
+        const AudioContextClass =
+            window.AudioContext || window.webkitAudioContext;
+
+        if (!AudioContextClass) return;
+
+        if (!audioContext) {
+            audioContext = new AudioContextClass();
+        }
+
+        if (audioContext.state === "suspended") {
+            audioContext.resume();
+        }
+
+        const ctx = audioContext;
+
+        const now = ctx.currentTime;
+
+        // Feestelijk majeur-akkoord
+
+        const notes = [
+            { frequency: 523.25, delay: 0 },
+            { frequency: 659.25, delay: 0.08 },
+            { frequency: 783.99, delay: 0.16 },
+            { frequency: 1046.50, delay: 0.24 },
+            { frequency: 1318.51, delay: 0.34 }
+        ];
+
+        notes.forEach((note, index) => {
+
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            const start = now + note.delay;
+
+            osc.type = index === 4 ? "sine" : "triangle";
+
+            osc.frequency.setValueAtTime(
+                note.frequency,
+                start
+            );
+
+            gain.gain.setValueAtTime(0.0001, start);
+
+            gain.gain.exponentialRampToValueAtTime(
+                index === 4 ? 0.11 : 0.085,
+                start + 0.035
+            );
+
+            gain.gain.exponentialRampToValueAtTime(
+                0.0001,
+                start + 1.1
+            );
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(start);
+            osc.stop(start + 1.15);
+
+        });
+
+        // Extra sprankelende hoge tonen
+
+        [1567.98, 2093, 2637].forEach((frequency, index) => {
+
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            const start = now + 0.35 + index * 0.11;
+
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(frequency, start);
+
+            gain.gain.setValueAtTime(0.0001, start);
+
+            gain.gain.exponentialRampToValueAtTime(
+                0.035,
+                start + 0.02
+            );
+
+            gain.gain.exponentialRampToValueAtTime(
+                0.0001,
+                start + 0.7
+            );
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(start);
+            osc.stop(start + 0.75);
+
+        });
+
+    } catch (error) {
+        console.log("Audio niet beschikbaar:", error);
+    }
+}
+
+
+/* =====================================
+   STERRENEXPLOSIE
+===================================== */
+
+function createExplosion(x, y) {
+
+    const icons = [
+        "✦", "✧", "★", "✨", "❄", "✺"
+    ];
+
+    const colors = [
+        "#fff2c9",
+        "#f9d99a",
+        "#ff8497",
+        "#83bfff",
+        "#c3a4ff",
+        "#ffffff"
+    ];
+
+    const total = 90;
+
+    for (let i = 0; i < total; i++) {
+
+        const particle = document.createElement("span");
+
+        particle.className = "burst";
+
+        particle.textContent =
+            icons[Math.floor(Math.random() * icons.length)];
+
+        const angle =
+            (Math.PI * 2 * i / total) +
+            (Math.random() - 0.5) * 0.35;
+
+        const distance =
+            180 + Math.random() * 550;
+
+        const dx = Math.cos(angle) * distance;
+        const dy = Math.sin(angle) * distance;
+
+        particle.style.left = x + "px";
+        particle.style.top = y + "px";
+
+        particle.style.setProperty(
+            "--dx",
+            dx + "px"
+        );
+
+        particle.style.setProperty(
+            "--dy",
+            dy + "px"
+        );
+
+        particle.style.setProperty(
+            "--color",
+            colors[Math.floor(Math.random() * colors.length)]
+        );
+
+        particle.style.setProperty(
+            "--size",
+            (12 + Math.random() * 23) + "px"
+        );
+
+        particle.style.setProperty(
+            "--duration",
+            (1 + Math.random() * 0.8) + "s"
+        );
+
+        document.body.appendChild(particle);
+
+        particle.addEventListener("animationend", () => {
+            particle.remove();
+        }, { once: true });
+
+    }
+
+    // Centrale lichtflits
+
+    const flash = document.createElement("div");
+
+    flash.className = "flash";
+
+    flash.style.setProperty(
+        "--x",
+        x + "px"
+    );
+
+    flash.style.setProperty(
+        "--y",
+        y + "px"
+    );
+
+    document.body.appendChild(flash);
+
+    flash.addEventListener("animationend", () => {
+        flash.remove();
+    }, { once: true });
+
+}
+
+
+/* =====================================
+   STARTACTIE
+===================================== */
+
+let started = false;
+
+button.addEventListener("click", (event) => {
+
+    event.preventDefault();
+
+    if (started) return;
+
+    started = true;
+
+    // Geluid direct starten bij gebruikersactie
+
+    playShowChime();
+
+    // Positie van de knop bepalen
+
+    const rect = button.getBoundingClientRect();
+
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+
+    // Spectaculaire explosie
+
+    createExplosion(centerX, centerY);
+
+    // Korte vertraging voor de overgang
+
+    document.body.classList.add("launching");
+
+    button.style.pointerEvents = "none";
+
+    // Naar de volgende pagina
+
+    setTimeout(() => {
+
+        window.location.assign(button.href);
+
+    }, 950);
+
+});
+
+
+/* =====================================
+   ANDROID TV / OK-KNOP
+===================================== */
+
+// Android TV stuurt meestal Enter bij OK.
+// De browser activeert daarmee de gefocuste link.
+// Deze fallback ondersteunt ook enkele afstandsbedieningen.
+
+document.addEventListener("keydown", (event) => {
+
+    if (started) return;
+
+    const isOK =
+        event.key === "Enter" ||
+        event.key === " " ||
+        event.key === "Select" ||
+        event.keyCode === 23 ||
+        event.keyCode === 66;
+
+    if (!isOK) return;
+
+    if (document.activeElement === button) {
+
+        event.preventDefault();
+        button.click();
+
+    }
+
+});
+
+</script>
+
 </body>
 </html>
