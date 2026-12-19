@@ -13,15 +13,15 @@
     :root{color-scheme:dark;--bg:#05070e;--gold:#e8c776;--gold2:#fff1c9;--text:#f6f1e6;--sx:0px;--sy:0px;font-family:"DM Sans",system-ui,sans-serif}
     *{box-sizing:border-box}
     html,body{margin:0;height:100%;background:var(--bg);color:var(--text);overflow:hidden}
-    #stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#0d1224 0%,#060810 62%,#030407 100%);transition:transform .8s ease-in,opacity .7s ease-in}
+    #stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 42%,#0e1428 0%,#060810 62%,#030407 100%);transition:transform .8s ease-in,opacity .7s ease-in}
     #stage.launching{transform:scale(.86);opacity:0}
     .layer{position:fixed;pointer-events:none}
     #bg{left:0;top:0;width:100%;height:100%}
 
-    /* Noorderlicht: twee lagen die zacht in elkaar overvloeien (alleen opacity) */
     .aurora{inset:0}
-    .aurora.a{background:radial-gradient(40% 32% at 24% 34%,rgba(45,212,164,.16),transparent 72%),radial-gradient(38% 30% at 76% 28%,rgba(139,92,246,.18),transparent 72%),radial-gradient(40% 28% at 60% 80%,rgba(251,75,97,.12),transparent 72%);animation:fadeA 18s ease-in-out infinite alternate}
-    .aurora.b{background:radial-gradient(40% 32% at 70% 40%,rgba(45,212,164,.14),transparent 72%),radial-gradient(38% 30% at 22% 26%,rgba(139,92,246,.17),transparent 72%),radial-gradient(40% 28% at 35% 82%,rgba(251,75,97,.11),transparent 72%);animation:fadeB 18s ease-in-out infinite alternate}
+    .aurora.a{background:radial-gradient(40% 32% at 24% 34%,rgba(45,212,164,.15),transparent 72%),radial-gradient(38% 30% at 76% 28%,rgba(139,92,246,.18),transparent 72%),radial-gradient(40% 28% at 60% 80%,rgba(251,75,97,.11),transparent 72%);animation:fadeA 18s ease-in-out infinite alternate}
+    .aurora.b{background:radial-gradient(40% 32% at 70% 40%,rgba(45,212,164,.13),transparent 72%),radial-gradient(38% 30% at 22% 26%,rgba(139,92,246,.17),transparent 72%),radial-gradient(40% 28% at 35% 82%,rgba(251,75,97,.1),transparent 72%);animation:fadeB 18s ease-in-out infinite alternate}
+    .glow{left:50%;top:46%;width:74vw;height:46vh;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(232,199,118,.10),transparent)}
     .vignette{inset:0;z-index:3;background:radial-gradient(circle at 50% 50%,transparent 55%,rgba(2,3,8,.7) 100%)}
 
     .frame{position:fixed;inset:4vh 4vw;z-index:2;border:1px solid rgba(232,199,118,.7);pointer-events:none}
@@ -32,8 +32,7 @@
     .corner.bl{left:-2px;bottom:-2px;border-right:0;border-top:0}
     .corner.br{right:-2px;bottom:-2px;border-left:0;border-top:0}
 
-    /* Compacte layout in vh: titel op één regel, ruime tussenruimtes */
-    .safe{position:fixed;left:8vw;right:8vw;top:7vh;bottom:15vh;z-index:4;display:flex;align-items:center;justify-content:center}
+    .safe{position:fixed;left:8vw;right:8vw;top:14vh;bottom:15vh;z-index:4;display:flex;align-items:center;justify-content:center}
     .shift{text-align:center;width:100%;transform:translate(var(--sx),var(--sy));transition:transform 4s ease-in-out}
     .content{animation:appear 1.2s ease-out both}
 
@@ -43,29 +42,26 @@
     .clock{font:500 min(1.7vw,3vh) "Space Grotesk",sans-serif;letter-spacing:.2em;color:#fff;font-variant-numeric:tabular-nums;padding:.5vh 2vh;border:1px solid var(--gold);border-radius:99px;background:rgba(232,199,118,.08)}
     .clock i{font-style:normal;color:var(--gold)}
 
-    .rule{display:flex;align-items:center;justify-content:center;gap:16px;margin:2.6vh auto;width:min(520px,60%)}
+    .rule{display:flex;align-items:center;justify-content:center;gap:16px;margin:2.4vh auto;width:min(520px,60%)}
     .rule:before,.rule:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
     .rule:after{background:linear-gradient(90deg,var(--gold),transparent)}
     .rule b{width:9px;height:9px;transform:rotate(45deg);background:var(--gold)}
 
-    h1{margin:0;white-space:nowrap;font:300 min(8.2vw,15vh)/1.05 "Space Grotesk",sans-serif;letter-spacing:-.03em;color:var(--text)}
-    h1 span{font-weight:700;color:#f0cf82;text-shadow:0 0 24px rgba(232,199,118,.35)}
+    h1{margin:0;white-space:nowrap;font:300 min(8vw,14vh)/1.05 "Space Grotesk",sans-serif;letter-spacing:-.03em;color:var(--text)}
+    h1 span{font-weight:700;color:#f0cf82;text-shadow:0 0 26px rgba(232,199,118,.4)}
 
-    .subtitle{margin:3vh auto 0;max-width:84vw;height:14vh;display:flex;align-items:center;justify-content:center}
-    .subtitle p{margin:0;color:#e2dccd;font-weight:300;font-size:min(2.3vw,3.6vh);line-height:1.5;transition:opacity 1.4s ease}
+    .subtitle{margin:2.6vh auto 0;max-width:84vw;height:13vh;display:flex;align-items:center;justify-content:center}
+    .subtitle p{margin:0;color:#e2dccd;font-weight:300;font-size:min(2.3vw,3.5vh);line-height:1.5;transition:opacity 1.4s ease}
     .subtitle p.out{opacity:0}
     .subtitle strong{font-weight:500;color:var(--gold2)}
 
-    .start-wrap{position:relative;display:inline-block;margin-top:3vh}
-    .halo{position:absolute;left:-14%;right:-14%;top:-55%;bottom:-55%;background:radial-gradient(closest-side,rgba(255,215,120,.4),transparent);opacity:0;pointer-events:none}
-    .start-wrap:focus-within .halo{opacity:.85}
-    .start{position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;gap:1.8vh;min-width:min(28vw,56vh);height:9.5vh;padding:0 4vh;border-radius:99px;text-decoration:none;color:#1a1305;background:linear-gradient(180deg,#fff1c9 0%,#e8c776 50%,#b98d36 100%);border:3px solid #fff1c9;font:700 min(1.9vw,3.3vh) "Space Grotesk",sans-serif;letter-spacing:.28em}
+    .start-wrap{position:relative;display:inline-block;margin-top:2.6vh}
+    .start{position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;gap:1.8vh;min-width:min(28vw,56vh);height:9.5vh;padding:0 4vh;border-radius:99px;text-decoration:none;color:#1a1305;background:linear-gradient(180deg,#fff1c9 0%,#e8c776 50%,#b98d36 100%);border:0;outline:none;box-shadow:0 8px 34px rgba(232,199,118,.32);font:700 min(1.9vw,3.3vh) "Space Grotesk",sans-serif;letter-spacing:.28em}
     .start span.t{padding-left:.28em}
     .arrow{letter-spacing:0;font-size:1.15em}
-    /* Focus: vaste gouden gloed en witte rand, zonder animatie (geen geflikker) */
-    .start:focus,.start:focus-visible{outline:4px solid #fff;outline-offset:6px;box-shadow:0 0 0 4px rgba(255,241,201,.6),0 0 36px 8px rgba(232,199,118,.7)}
+    .start:focus,.start:focus-visible{outline:none;box-shadow:0 8px 46px rgba(232,199,118,.55)}
 
-    .hint{margin:3vh 0 0;color:#b4ad9a;font-weight:300;font-size:min(1.5vw,2.7vh);letter-spacing:.1em}
+    .hint{margin:2.6vh 0 0;color:#b4ad9a;font-weight:300;font-size:min(1.5vw,2.7vh);letter-spacing:.1em}
     .footer{position:fixed;z-index:4;bottom:7.5vh;left:8vw;right:8vw;text-align:center;color:var(--gold);font:500 min(1.15vw,2.1vh) "Space Grotesk",sans-serif;letter-spacing:.45em;pointer-events:none;transform:translate(calc(var(--sx) * -1),calc(var(--sy) * -1));transition:transform 4s ease-in-out}
     .fx{position:fixed;left:0;top:0;width:100%;height:100%;z-index:30;pointer-events:none}
 
@@ -79,6 +75,7 @@
   <div id="stage">
     <div class="layer aurora a"></div>
     <div class="layer aurora b"></div>
+    <div class="layer glow"></div>
     <canvas id="bg" class="layer"></canvas>
     <div class="layer vignette"></div>
     <div class="frame"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i></div>
@@ -95,7 +92,6 @@
           <h1>Welkom <span>binnen!</span></h1>
           <div class="subtitle" aria-live="polite"><p id="subtitle"></p></div>
           <div class="start-wrap">
-            <div class="halo"></div>
             <a class="start" id="start" href="https://Quispel.hesselh.workers.dev/score" autofocus><span class="t">START SPEL</span> <span class="arrow">→</span></a>
           </div>
           <p class="hint">Iedereen klaar? Dan kunnen we beginnen!</p>
@@ -175,22 +171,28 @@
         r.setProperty("--sy", steps[si][1] + "px");
       }, 45000);
 
-      /* ---------- Achtergrondanimatie op één canvas ---------- */
+      /* ---------- Canvas: sfeer, lichtsnoer en kerstballen ---------- */
       var ctx = bg.getContext ? bg.getContext("2d") : null;
       var W = 1280, H = 720, S = 1, q = 1;
-      var stars = [], snowN = [], snowF = [], bokeh = [];
+      var stars = [], snowN = [], snowF = [], bokeh = [], wire = [], bulbs = [], balls = [];
       var running = true, raf = 0, last = 0, avg = 33, frames = 0;
 
       function rnd(a, b) { return a + Math.random() * (b - a); }
       function mk(w, h, fn) { var c = document.createElement("canvas"); c.width = w; c.height = h; fn(c.getContext("2d"), w, h); return c; }
+      function glowSprite(rgb) {
+        return mk(64, 64, function (g, w, h) {
+          var gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+          gr.addColorStop(0, "rgba(" + rgb + ",1)");
+          gr.addColorStop(0.35, "rgba(" + rgb + ",.5)");
+          gr.addColorStop(1, "rgba(" + rgb + ",0)");
+          g.fillStyle = gr; g.fillRect(0, 0, w, h);
+        });
+      }
+      var glow = glowSprite("255,222,150");
+      var bulbRgb = ["255,215,120", "255,100,120", "120,180,255", "110,230,190", "255,245,225"];
+      var bulbSp = bulbRgb.map(glowSprite);
+      var bulbCore = ["#ffe3a8", "#ff8a9a", "#a8d0ff", "#9af0d2", "#ffffff"];
 
-      var glow = mk(64, 64, function (g, w, h) {
-        var gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-        gr.addColorStop(0, "rgba(255,228,160,1)");
-        gr.addColorStop(0.35, "rgba(255,215,120,.5)");
-        gr.addColorStop(1, "rgba(255,215,120,0)");
-        g.fillStyle = gr; g.fillRect(0, 0, w, h);
-      });
       function beamSprite(rgb) {
         return mk(256, 512, function (g, w, h) {
           var gr = g.createLinearGradient(0, 0, 0, h);
@@ -207,15 +209,23 @@
         var sc = Math.min(1, 1280 / vw);
         W = Math.round(vw * sc); H = Math.round(vh * sc);
         bg.width = W; bg.height = H; S = Math.max(0.6, H / 720);
-        var cols = ["255,255,255", "255,217,139", "139,197,255"], i, c;
-        stars = []; snowN = []; snowF = []; bokeh = [];
+        var cols = ["255,255,255", "255,217,139", "139,197,255"], i, c, s, k, j, u;
+        stars = []; snowN = []; snowF = []; bokeh = []; wire = []; bulbs = []; balls = [];
         for (i = 0; i < 70; i++) {
           c = Math.random();
-          stars.push({ x: Math.random() * W, y: Math.random() * H, r: rnd(0.8, 1.8) * S, p: rnd(0, 6.28), v: rnd(0.6, 1.8), c: c < 0.7 ? cols[0] : (c < 0.88 ? cols[1] : cols[2]) });
+          stars.push({ x: Math.random() * W, y: Math.random() * H, r: rnd(0.8, 1.8) * S, p: rnd(0, 6.28), v: rnd(0.6, 1.8), c: c < 0.7 ? cols[0] : (c < 0.88 ? cols[1] : cols[2]), fl: i < 10 });
         }
-        for (i = 0; i < 36; i++) snowN.push({ x: Math.random() * W, y: Math.random() * H, r: rnd(1.6, 3.2) * S, v: rnd(45, 75) * S, p: rnd(0, 6.28), a: rnd(8, 26) * S });
-        for (i = 0; i < 44; i++) snowF.push({ x: Math.random() * W, y: Math.random() * H, r: rnd(0.8, 1.5) * S, v: rnd(20, 34) * S, p: rnd(0, 6.28), a: rnd(4, 12) * S });
-        for (i = 0; i < 14; i++) bokeh.push({ x: Math.random() * W, y: Math.random() * H, s: rnd(16, 44) * S, v: rnd(10, 24) * S, al: rnd(0.25, 0.6) });
+        for (i = 0; i < 24; i++) snowN.push({ x: Math.random() * W, y: Math.random() * H, r: rnd(1.6, 3.2) * S, v: rnd(45, 75) * S, p: rnd(0, 6.28), a: rnd(8, 26) * S });
+        for (i = 0; i < 30; i++) snowF.push({ x: Math.random() * W, y: Math.random() * H, r: rnd(0.8, 1.5) * S, v: rnd(20, 34) * S, p: rnd(0, 6.28), a: rnd(4, 12) * S });
+        for (i = 0; i < 9; i++) bokeh.push({ x: Math.random() * W, y: Math.random() * H, s: rnd(16, 44) * S, v: rnd(10, 24) * S, al: rnd(0.25, 0.6) });
+
+        // Lichtsnoer langs de bovenrand (binnen de overscan-veilige zone)
+        var gx0 = W * 0.07, gx1 = W * 0.93, segs = 4, per = 5, y0 = H * 0.078, sag = H * 0.05, segW = (gx1 - gx0) / segs;
+        for (s = 0; s < segs; s++) {
+          var a = gx0 + segW * s;
+          for (k = 0; k <= 24; k++) { u = k / 24; wire.push([a + segW * u, y0 + sag * Math.sin(Math.PI * u)]); }
+          for (j = 0; j < per; j++) { u = (j + 0.5) / per; bulbs.push({ x: a + segW * u, y: y0 + sag * Math.sin(Math.PI * u) + 3.5 * S }); }
+        }
       }
 
       function beam(sp, ang, al) {
@@ -229,12 +239,11 @@
         raf = requestAnimationFrame(frame);
         if (!running) return;
         var dt = ts - last;
-        if (dt < 30) return;              // maximaal ~30 beelden per seconde
+        if (dt < 30) return;
         last = ts;
         if (dt > 200) dt = 33;
-        var t = ts / 1000, d = dt / 1000, i, o, n;
+        var t = ts / 1000, d = dt / 1000, i, o, n, b, tw;
 
-        // Past zichzelf aan als de tv het niet bijhoudt
         avg = avg * 0.95 + dt * 0.05; frames++;
         if (frames > 90 && avg > 50 && q > 0.35) { q *= 0.6; frames = 0; avg = 33; }
 
@@ -242,13 +251,22 @@
         beam(beamGold, Math.sin(t * 0.12) * 0.14, 0.5);
         beam(beamBlue, Math.cos(t * 0.09) * 0.16, 0.4);
 
+        // Sterren met af en toe een glinsterkruis
         n = Math.floor(stars.length * q);
+        ctx.lineWidth = 1;
         for (i = 0; i < n; i++) {
           o = stars[i];
-          ctx.fillStyle = "rgba(" + o.c + "," + (0.25 + 0.65 * (0.5 + 0.5 * Math.sin(t * o.v + o.p))).toFixed(2) + ")";
+          b = 0.5 + 0.5 * Math.sin(t * o.v + o.p);
+          ctx.fillStyle = "rgba(" + o.c + "," + (0.25 + 0.65 * b).toFixed(2) + ")";
           ctx.fillRect(o.x - o.r, o.y - o.r, o.r * 2, o.r * 2);
+          if (o.fl && b > 0.82) {
+            var fa = ((b - 0.82) * 5).toFixed(2), fl = o.r * 8 * S;
+            ctx.strokeStyle = "rgba(" + o.c + "," + fa + ")";
+            ctx.beginPath(); ctx.moveTo(o.x - fl, o.y); ctx.lineTo(o.x + fl, o.y); ctx.moveTo(o.x, o.y - fl); ctx.lineTo(o.x, o.y + fl); ctx.stroke();
+          }
         }
 
+        // Opstijgende gouden lichtbolletjes
         n = Math.floor(bokeh.length * q);
         for (i = 0; i < n; i++) {
           o = bokeh[i];
@@ -256,30 +274,45 @@
           ctx.globalAlpha = o.al;
           ctx.drawImage(glow, o.x - o.s / 2, o.y - o.s / 2, o.s, o.s);
         }
+        ctx.globalAlpha = 1;
 
-        ctx.fillStyle = "rgba(255,255,255,.4)"; ctx.globalAlpha = 1;
+        // Sneeuw op de achtergrond
+        ctx.fillStyle = "rgba(255,255,255,.4)";
         n = Math.floor(snowF.length * q);
         for (i = 0; i < n; i++) {
           o = snowF[i]; o.y += o.v * d; if (o.y > H + 6) { o.y = -6; o.x = Math.random() * W; }
           ctx.beginPath(); ctx.arc(o.x + Math.sin(t * 0.6 + o.p) * o.a, o.y, o.r, 0, 6.2832); ctx.fill();
         }
+
+        // Draaiende cirkels
+        var cx = W / 2, cy = H / 2, R1 = Math.min(W * 0.4, H * 0.65), R2 = Math.min(W * 0.5, H * 0.85), a1 = t * 0.09, a2 = -t * 0.06, gs = 26 * S;
+        ctx.strokeStyle = "rgba(232,199,118,.2)"; ctx.beginPath(); ctx.arc(cx, cy, R1, 0, 6.2832); ctx.stroke();
+        var x1 = cx + Math.cos(a1) * R1, y1 = cy + Math.sin(a1) * R1, x2 = cx + Math.cos(a2) * R2, y2 = cy + Math.sin(a2) * R2;
+        ctx.drawImage(glow, x1 - gs, y1 - gs, gs * 2, gs * 2);
+        ctx.fillStyle = "#ffe3a8"; ctx.beginPath(); ctx.arc(x1, y1, 3.5 * S, 0, 6.2832); ctx.fill();
+
+        // Lichtsnoer met knipperende lampjes (loopt als een lopend lichtje)
+        ctx.strokeStyle = "rgba(232,199,118,.4)"; ctx.lineWidth = Math.max(1, 1.2 * S);
+        ctx.beginPath(); ctx.moveTo(wire[0][0], wire[0][1]);
+        for (i = 1; i < wire.length; i++) ctx.lineTo(wire[i][0], wire[i][1]);
+        ctx.stroke(); ctx.lineWidth = 1;
+        for (i = 0; i < bulbs.length; i++) {
+          o = bulbs[i];
+          tw = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2.2 - i * 0.7));
+          var gsz = (16 + 9 * tw) * S, ci = i % 5;
+          ctx.globalAlpha = 0.45 + 0.4 * tw;
+          ctx.drawImage(bulbSp[ci], o.x - gsz, o.y - gsz, gsz * 2, gsz * 2);
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = bulbCore[ci]; ctx.beginPath(); ctx.arc(o.x, o.y, 2.4 * S, 0, 6.2832); ctx.fill();
+        }
+
+        // Sneeuw op de voorgrond
         ctx.fillStyle = "rgba(255,255,255,.8)";
         n = Math.floor(snowN.length * q);
         for (i = 0; i < n; i++) {
           o = snowN[i]; o.y += o.v * d; if (o.y > H + 8) { o.y = -8; o.x = Math.random() * W; }
           ctx.beginPath(); ctx.arc(o.x + Math.sin(t * 0.6 + o.p) * o.a, o.y, o.r, 0, 6.2832); ctx.fill();
         }
-
-        // Traag draaiende cirkels met glinsterende punten
-        var cx = W / 2, cy = H / 2, R1 = Math.min(W * 0.4, H * 0.65), R2 = Math.min(W * 0.5, H * 0.85), a1 = t * 0.09, a2 = -t * 0.06, gs = 26 * S;
-        ctx.lineWidth = 1;
-        ctx.strokeStyle = "rgba(232,199,118,.2)"; ctx.beginPath(); ctx.arc(cx, cy, R1, 0, 6.2832); ctx.stroke();
-        ctx.strokeStyle = "rgba(255,255,255,.07)"; ctx.beginPath(); ctx.arc(cx, cy, R2, 0, 6.2832); ctx.stroke();
-        var x1 = cx + Math.cos(a1) * R1, y1 = cy + Math.sin(a1) * R1, x2 = cx + Math.cos(a2) * R2, y2 = cy + Math.sin(a2) * R2;
-        ctx.globalAlpha = 1;
-        ctx.drawImage(glow, x1 - gs, y1 - gs, gs * 2, gs * 2);
-        ctx.fillStyle = "#ffe3a8"; ctx.beginPath(); ctx.arc(x1, y1, 3.5 * S, 0, 6.2832); ctx.fill();
-        ctx.fillStyle = "#8bc5ff"; ctx.beginPath(); ctx.arc(x2, y2, 3 * S, 0, 6.2832); ctx.fill();
       }
 
       function startLoop() { if (!ctx) return; running = true; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
@@ -320,7 +353,7 @@
         } catch (e) {}
       }
 
-      /* ---------- Vonkjes en sterren (op een eigen canvas) ---------- */
+      /* ---------- Vonkjes en sterren (eigen canvas) ---------- */
       var fxCanvas = null;
       function burst() {
         try {
@@ -366,7 +399,7 @@
         if (launching) return;
         launching = true;
         playShowChime(); burst();
-        running = false; cancelAnimationFrame(raf);   // geef de tv alle ruimte voor de overgang
+        running = false; cancelAnimationFrame(raf);
         stage.classList.add("launching");
         setTimeout(function () { window.location.href = URL_TARGET; }, 800);
       }
