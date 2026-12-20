@@ -7,6 +7,8 @@ const TEAM_ROLES = new Set(["red", "blue"]);
 const MAX_MESSAGE_LENGTH = 100_000;
 const DRAWING_SECONDS = 40;
 const DRAWING_GRACE_MS = 1500;
+const FINALE_SECONDS = 180;
+const FINALE_TURN_SECONDS = 10;
 
 function freshGame() {
   return {
@@ -21,6 +23,7 @@ function freshGame() {
     roundPoints: { red: 0, blue: 0 },
     drawingRound: null,
     flappyRound: null,
+    finaleRound: null,
     lastEvent: { id: crypto.randomUUID(), type: "new-game" },
     lightMode: "normal",
     createdAt: Date.now()
@@ -303,6 +306,8 @@ export class QuizRoom extends DurableObject {
     if (action === "select-topic") {
       const topic = getTopic(payload.topicId);
       if (!topic || game.status !== "lobby" || game.completedTopics.includes(topic.id)) return;
+      // De finale kan pas als alle andere onderdelen gespeeld zijn.
+      if (topic.type === "finale" && !TOPICS.filter((t) => t.type !== "finale").every((t) => game.completedTopics.includes(t.id))) return;
       game.status = "ready";
       game.selectedTopicId = topic.id;
       game.questionIndex = 0;
@@ -311,6 +316,7 @@ export class QuizRoom extends DurableObject {
       game.roundPoints = { red: 0, blue: 0 };
       game.drawingRound = null;
       game.flappyRound = null;
+      game.finaleRound = null;
       this.event("topic-selected", { topicId: topic.id });
       await this.saveAndBroadcast();
       return;
@@ -325,6 +331,10 @@ export class QuizRoom extends DurableObject {
         game.drawingRound = this.makeDrawingRound(topic, 0);
         game.status = "drawing";
         this.event("drawing-started", { promptIndex: 0, prompt: game.drawingRound.prompt });
+      } else if (topic.type === "finale") {
+        game.finaleRound = this.makeFinaleRound();
+        game.status = "finale";
+        this.event("finale-started");
       } else if (topic.type === "flappy") {
         game.flappyRound = { attempts: { red: [], blue: [] }, best: { red: 0, blue: 0 }, live: { red: 0, blue: 0 }, lastProgressAt: { red: 0, blue: 0 }, winner: null };
         game.status = "flappy";
@@ -386,6 +396,66 @@ export class QuizRoom extends DurableObject {
     if (action === "skip-question") {
       if (game.status !== "question" && game.status !== "buzzed") return;
       this.advanceQuestion("skipped", null);
+      await this.resumePreferredLight();
+      await this.saveAndBroadcast();
+      return;
+    }
+
+    if (action === "adjust-score") {
+      const team = payload.team;
+      const delta = Number(payload.delta);
+      if (!TEAM_ROLES.has(team) || !Number.isInteger(delta) || delta === 0 || Math.abs(delta) > 10) return;
+      game.scores[team] = Math.max(0, game.scores[team] + delta);
+      this.event("score-adjusted", { team, delta });
+      await this.saveAndBroadcast();
+      return;
+    }
+
+    if (action === "finale-start") {
+      const round = game.finaleRound;
+      if (game.status !== "finale" || !round || (round.timer !== "idle" && round.timer !== "paused")) return;
+      const first = round.timer === "idle";
+      round.timer = "running";
+      round.startedAt = Date.now();
+      this.event(first ? "finale-timer-start" : "finale-timer-resume");
+      await this.saveAndBroadcast();
+      return;
+    }
+
+    if (action === "finale-pause") {
+      const round = game.finaleRound;
+      if (game.status !== "finale" || !round || round.timer !== "running") return;
+      round.elapsedMs = Math.min(round.durationMs, round.elapsedMs + (Date.now() - round.startedAt));
+      round.startedAt = null;
+      round.timer = "paused";
+      this.event("finale-timer-pause");
+      await this.saveAndBroadcast();
+      return;
+    }
+
+    if (action === "finale-reset") {
+      if (game.status !== "finale" || !game.finaleRound) return;
+      game.finaleRound = this.makeFinaleRound();
+      this.event("finale-timer-reset");
+      await this.saveAndBroadcast();
+      return;
+    }
+
+    if (action === "finish-finale") {
+      if (game.status !== "finale") return;
+      const topic = getTopic(game.selectedTopicId);
+      if (topic) {
+        game.topicResults[topic.id] = { winner: "tie", points: { red: 0, blue: 0 }, together: true };
+        if (!game.completedTopics.includes(topic.id)) game.completedTopics.push(topic.id);
+      }
+      game.finaleRound = null;
+      game.status = game.completedTopics.length === TOPICS.length ? "finished" : "lobby";
+      game.selectedTopicId = null;
+      game.questionIndex = 0;
+      game.buzzedBy = null;
+      game.answerShown = false;
+      const overallWinner = game.scores.red > game.scores.blue ? "red" : game.scores.blue > game.scores.red ? "blue" : "tie";
+      this.event(game.status === "finished" ? "game-finished" : "topic-finished", { topicId: "finale", overallWinner });
       await this.resumePreferredLight();
       await this.saveAndBroadcast();
       return;
@@ -517,6 +587,22 @@ export class QuizRoom extends DurableObject {
     };
   }
 
+  makeFinaleRound() {
+    return {
+      durationMs: FINALE_SECONDS * 1000,
+      turnMs: FINALE_TURN_SECONDS * 1000,
+      timer: "idle",
+      startedAt: null,
+      elapsedMs: 0
+    };
+  }
+
+  finaleEndsAt() {
+    const round = this.game?.finaleRound;
+    if (this.game?.status !== "finale" || !round || round.timer !== "running" || !round.startedAt) return null;
+    return round.startedAt + (round.durationMs - round.elapsedMs);
+  }
+
   async handleDrawingSave(role, payload) {
     const round = this.game.drawingRound;
     if (!round || (this.game.status !== "drawing" && this.game.status !== "drawing-review")) return;
@@ -575,6 +661,8 @@ export class QuizRoom extends DurableObject {
     if (this.game?.status === "drawing" && this.game.drawingRound?.deadlineAt) {
       alarmTimes.push(this.game.drawingRound.deadlineAt + DRAWING_GRACE_MS);
     }
+    const finaleEnd = this.finaleEndsAt();
+    if (finaleEnd) alarmTimes.push(finaleEnd);
     if (this.lightAlarmAt) alarmTimes.push(this.lightAlarmAt);
     if (alarmTimes.length) await this.ctx.storage.setAlarm(Math.min(...alarmTimes));
     else await this.ctx.storage.deleteAlarm();
@@ -660,6 +748,16 @@ export class QuizRoom extends DurableObject {
       stateChanged = true;
     }
 
+    const finaleEnd = this.finaleEndsAt();
+    if (finaleEnd && now >= finaleEnd) {
+      const round = this.game.finaleRound;
+      round.elapsedMs = round.durationMs;
+      round.startedAt = null;
+      round.timer = "ended";
+      this.event("finale-time-ended");
+      stateChanged = true;
+    }
+
     if (this.lightAlarmAt && now >= this.lightAlarmAt) {
       this.lightAlarmAt = null;
       await this.ctx.storage.delete("lightAlarmAt");
@@ -708,6 +806,8 @@ export class QuizRoom extends DurableObject {
       selectedTopicTitle: topic?.title || null,
       selectedTopicIcon: topic?.icon || null,
       selectedTopicType: topic?.type || "quiz",
+      serverNow: Date.now(),
+      finaleRound: game.finaleRound || null,
       flappyRound: game.flappyRound ? { attempts: game.flappyRound.attempts, best: game.flappyRound.best, live: game.flappyRound.live || { red: 0, blue: 0 }, winner: game.flappyRound.winner } : null,
       drawingRound: game.drawingRound ? {
         ...game.drawingRound,
