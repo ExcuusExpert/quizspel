@@ -133,6 +133,12 @@ export const TOPICS = [
     icon: "🎨",
     type: "drawing",
     drawingPrompts: ["Een aap", "Een kerstboom", "Een fiets", "Een sneeuwpop", "Een rendier"]
+  },
+  {
+    id: "finale",
+    title: "De finale",
+    icon: "🎄",
+    type: "finale"
   }
 ];
 
