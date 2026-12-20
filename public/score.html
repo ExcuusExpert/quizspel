@@ -29,7 +29,7 @@
     #score-topic-section .section-heading{align-items:center;margin:0 0 clamp(7px,1vh,12px);flex:none}
     #score-topic-section .section-heading h1{font-size:clamp(21px,2.3vw,31px);margin-top:3px}
     #score-topic-section .board-meta{padding:0;font-size:clamp(8px,.75vw,10px)}
-    .score-topics{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(7px,.8vw,11px)}
+    .score-topics{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(7px,.8vw,11px)}
     .score-topic{display:flex;align-items:center;gap:clamp(7px,.8vw,12px);min-width:0;min-height:0;padding:clamp(8px,1.1vh,14px) clamp(9px,.9vw,15px);border:1px solid var(--line);border-radius:13px;background:rgba(18,23,36,.76);overflow:hidden}
     .score-topic.done{border-color:rgba(45,212,164,.25)}
     .score-topic-icon{font-size:clamp(18px,1.7vw,25px);flex:none}
@@ -102,7 +102,7 @@
       .score-shell .score-value{font-size:40px;margin-top:7px}
       .score-shell .versus{width:30px;height:30px;font-size:9px}
       .score-status{font-size:9px;padding:7px 8px}
-      .score-topics{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:5px}
+      .score-topics{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:5px}
       .score-topic{gap:5px;padding:6px;border-radius:8px}
       .score-topic-icon{font-size:16px}
       .score-topic-info strong{font-size:8px}
@@ -119,6 +119,7 @@
       .score-drawing-card canvas{object-fit:contain}
     }
   </style>
+  <link rel="stylesheet" href="/finale.css">
 </head>
 <body class="host-body score-page">
   <div class="ambient ambient-red"></div><div class="ambient ambient-blue"></div>
@@ -136,6 +137,18 @@
       <article class="score-card score-blue"><div class="score-team"><span class="team-dot"></span><span>TEAM BLAUW</span></div><div class="score-value" id="score-blue">0</div><div class="score-caption">PUNTEN</div></article>
     </section>
     <div class="score-status" id="score-status">Spel wordt geladen…</div>
+    <section class="score-finale-section hidden" id="score-finale-section">
+      <div class="eyebrow">DE FINALE · IEDEREEN SAMEN</div>
+      <h2>Teken de meest overdreven kerstboom ooit 🎄</h2>
+      <div class="finale-clock" id="score-finale-clock">3:00</div>
+      <div class="finale-turn" id="score-finale-turn"><span>BEURT <span id="score-finale-turn-number">1</span> / <span id="score-finale-turn-total">18</span></span><b id="score-finale-turn-seconds">10</b><span>SEC</span></div>
+      <div class="finale-bars">
+        <div class="finale-bar"><i id="score-finale-turn-bar"></i></div>
+        <div class="finale-bar total"><i id="score-finale-total-bar"></i></div>
+      </div>
+      <div class="score-finale-status" id="score-finale-status">Wacht op de start…</div>
+    </section>
+    <button class="score-sound-button hidden" id="score-sound-button" type="button">🔇 Geluid op tv aanzetten</button>
     <section class="score-drawing-section hidden" id="score-flappy-section">
       <div class="score-drawing-heading"><div class="eyebrow">LIVE FLAPPY CHALLENGE</div><h2>🐤 WIE VLIEGT HET VERST?</h2><p id="score-flappy-status">Beide teams spelen drie pogingen.</p></div>
       <div class="flappy-score-grid">
@@ -151,17 +164,21 @@
         <article class="score-drawing-card score-drawing-blue"><div class="score-drawing-team">TEAM BLAUW</div><canvas id="score-drawing-blue" width="560" height="400" aria-label="Tekening van Team Blauw"></canvas><p id="score-blue-drawing-label">Tekent…</p></article>
       </div>
     </section>
-    <section id="score-topic-section"><div class="section-heading"><div><div class="eyebrow">VOORTGANG</div><h1>De onderwerpen</h1></div><div class="board-meta" id="topic-count">0 / 12 GESPEELD</div></div><div class="score-topics" id="score-topics"></div></section>
+    <section id="score-topic-section"><div class="section-heading"><div><div class="eyebrow">VOORTGANG</div><h1>De onderwerpen</h1></div><div class="board-meta" id="topic-count">0 / 13 GESPEELD</div></div><div class="score-topics" id="score-topics"></div></section>
     <footer class="score-footer">KERSTAVOND 2026 · DE LYTSE WIERREN</footer>
   </div>
   <script type="module">
     import { paintDrawing } from "./drawing.js";
+    import { finaleTimes, formatClock, createFinaleSound } from "./finale.js";
     const $ = id => document.getElementById(id);
     const topicsEl = $('score-topics');
     let lastState = null;
     let lastEventId = null;
     let countdownTimer = null;
     let gainTimer = null;
+    let serverOffset = 0;
+    let lastFinaleTurn = null;
+    const finaleSound = createFinaleSound({ enabled: false });
     function startCountdown() {
       const overlay = $('show-countdown');
       const number = $('countdown-number');
@@ -187,7 +204,7 @@
       card?.classList.remove('score-bump');
       void card?.offsetWidth;
       card?.classList.add('score-bump');
-      gain.textContent = `${team === 'red' ? 'ROOD' : 'BLAUW'} +${amount}`;
+      gain.textContent = `${team === 'red' ? 'ROOD' : 'BLAUW'} ${amount > 0 ? '+' : '−'}${Math.abs(amount)}`;
       gain.className = `score-gain ${team} active`;
       clearTimeout(gainTimer);
       gainTimer = setTimeout(() => { gain.className = `score-gain ${team}`; }, 1450);
@@ -240,14 +257,45 @@
         $('score-drawing-status').textContent = result ? `Tekenronde afgerond · Rood ${result.points.red} — ${result.points.blue} Blauw` : 'Laatste tekening van de ronde.';
       }
     }
+    function renderFinale(state) {
+      const visible = state.status === 'finale' && Boolean(state.finaleRound);
+      $('score-finale-section').classList.toggle('hidden', !visible);
+      $('score-sound-button').classList.toggle('hidden', !visible);
+      document.body.classList.toggle('score-finale-mode', visible);
+      if (visible) { $('score-topic-section').classList.add('hidden'); updateFinaleClock(); }
+    }
+    function updateFinaleClock() {
+      if (!lastState || lastState.status !== 'finale' || !lastState.finaleRound) return;
+      const t = finaleTimes(lastState.finaleRound, serverOffset);
+      finaleSound.process(t);
+      $('score-finale-clock').textContent = formatClock(t.remaining);
+      $('score-finale-clock').classList.toggle('finale-warning', t.running && t.remaining <= 10000);
+      $('score-finale-clock').classList.toggle('finale-ended', t.ended);
+      $('score-finale-turn-number').textContent = t.turnIndex;
+      $('score-finale-turn-total').textContent = t.totalTurns;
+      const secondsLeft = t.ended ? 0 : Math.ceil(t.turnRemaining / 1000);
+      $('score-finale-turn-seconds').textContent = secondsLeft;
+      $('score-finale-turn').classList.toggle('finale-soon', t.running && secondsLeft <= 3);
+      $('score-finale-turn-bar').style.width = `${t.turnProgress * 100}%`;
+      $('score-finale-total-bar').style.width = `${t.totalProgress * 100}%`;
+      if (t.running && lastFinaleTurn !== null && t.turnIndex !== lastFinaleTurn) {
+        const el = $('score-finale-turn'); el.classList.remove('finale-swap'); void el.offsetWidth; el.classList.add('finale-swap');
+      }
+      lastFinaleTurn = t.turnIndex;
+      $('score-finale-status').textContent = t.ended ? '⏰ Tijd is om! Bekijk samen het kunstwerk.' : t.running ? 'Teken! Na 10 seconden de stift doorgeven — niet overleggen!' : t.paused ? 'Gepauzeerd…' : 'Maak je klaar — de host start de timer zo.';
+      $('score-sound-button').textContent = finaleSound.enabled ? '🔊 Geluid op tv aan' : '🔇 Geluid op tv aanzetten';
+    }
     function render(state) {
       const previous = lastState;
       lastState = state;
+      if (typeof state.serverNow === 'number') serverOffset = state.serverNow - Date.now();
       if (previous) {
         const redGain = (state.scores?.red || 0) - (previous.scores?.red || 0);
         const blueGain = (state.scores?.blue || 0) - (previous.scores?.blue || 0);
         if (redGain > 0) showScoreGain('red', redGain);
         if (blueGain > 0) showScoreGain('blue', blueGain);
+        if (redGain < 0) showScoreGain('red', redGain);
+        if (blueGain < 0) showScoreGain('blue', blueGain);
       }
       handleShowEvents(state);
       $('score-red').textContent = state.scores.red;
@@ -264,6 +312,7 @@
       if (state.status === 'drawing') status = `🎨 TEKENRONDE · <strong>${state.drawingRound?.prompt || 'De teams tekenen'}</strong> · ${Math.max(0, Math.ceil(((state.drawingRound?.deadlineAt || Date.now()) - Date.now()) / 1000))} seconden`;
       if (state.status === 'drawing-review') status = `🖼️ <strong>De tekeningen zijn binnen!</strong> De host bepaalt welke het meest lijkt.`;
       if (state.status === 'drawing-judged') status = `<strong>TEKENING BEOORDEELD</strong> · ${state.drawingRound?.winner === 'tie' ? 'Gelijkspel' : `Punt voor Team ${state.drawingRound?.winner === 'red' ? 'Rood' : 'Blauw'}`}`;
+      if (state.status === 'finale') status = '🎄 <strong>DE FINALE</strong> · het groepskunstwerk';
       if (state.status === 'finished') status = '🏆 <strong>Alle onderwerpen zijn gespeeld!</strong> ' + (state.scores.red === state.scores.blue ? 'Het is gelijkspel.' : `${state.scores.red > state.scores.blue ? 'Team Rood' : 'Team Blauw'} wint!`);
       $('score-status').innerHTML = status;
       topicsEl.replaceChildren();
@@ -277,11 +326,13 @@
         const name = document.createElement('strong'); name.textContent = topic.title;
         const detail = document.createElement('small'); detail.textContent = done ? 'Onderwerp afgerond' : (topic.id === state.selectedTopicId ? 'Nu bezig' : 'Nog te spelen');
         info.append(name, detail); item.append(icon, info);
-        if (done && result) { const points = document.createElement('span'); points.className = 'score-topic-result'; points.textContent = `${result.points.red}–${result.points.blue}`; item.append(points); }
+        if (done && result?.together) { const points = document.createElement('span'); points.className = 'score-topic-result'; points.textContent = 'SAMEN'; item.append(points); }
+        else if (done && result) { const points = document.createElement('span'); points.className = 'score-topic-result'; points.textContent = `${result.points.red}–${result.points.blue}`; item.append(points); }
         topicsEl.append(item);
       }
       renderDrawing(state);
       renderFlappy(state);
+      renderFinale(state);
     }
     async function refresh() {
       try {
@@ -293,7 +344,8 @@
         $('score-live-dot').classList.remove('online'); $('score-connection').textContent = 'OPNIEUW VERBINDEN';
       }
     }
-    refresh(); setInterval(refresh, 1000);
+    $('score-sound-button').addEventListener('click', () => { finaleSound.setEnabled(!finaleSound.enabled); updateFinaleClock(); });
+    refresh(); setInterval(refresh, 1000); setInterval(updateFinaleClock, 100);
   </script>
 </body>
 </html>
