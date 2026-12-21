@@ -274,13 +274,13 @@ function render(state) {
     els.status.textContent = "Wacht op nieuw onderwerp...";
     els.label.textContent = "WACHT";
     els.subtitle.textContent = "OP HET SPELBORD";
-    els.helper.textContent = "De host kiest een onderwerp. Houd je telefoon klaar.";
+    els.helper.textContent = "Jullie kiezen een nieuw onderwerp. Houd je telefoon klaar.";
     els.button.classList.add("ready");
   } else if (state.status === "ready") {
     els.status.textContent = `Onderwerp: ${state.selectedTopicTitle} — stuur 1 speler naar voren!`;
     els.label.textContent = "KLAAR";
     els.subtitle.textContent = "WACHT OP DE VRAAG";
-    els.helper.textContent = "De buzzer gaat pas aan zodra de host op Start Duel drukt.";
+    els.helper.textContent = "De buzzer gaat pas aan zodra de Jonne Pieter & Hessel op Start Duel drukken.";
     els.button.classList.add("ready");
   } else if (state.status === "question") {
     els.status.textContent = `Onderwerp: ${state.selectedTopicTitle} · Vraag ${state.questionIndex + 1} van 5`;
@@ -294,11 +294,11 @@ function render(state) {
       els.status.textContent = "JIJ WAS HET EERST!";
       els.label.textContent = "JIJ BENT";
       els.subtitle.textContent = "ALS EERSTE";
-      els.helper.textContent = "Geef nu je antwoord aan de spelleider.";
+      els.helper.textContent = "Geef nu je antwoord aan Jonne Pieter of Hessel.";
       els.button.classList.add("winner");
     } else {
-      els.status.textContent = "TE LAAT!";
-      els.label.textContent = "TE LAAT";
+      els.status.textContent = "TE LET!";
+      els.label.textContent = "TE LET";
       els.subtitle.textContent = "ANDER TEAM MAG ANTWOORDEN";
       els.helper.textContent = "De andere speler was sneller. Wacht op de volgende vraag.";
       els.button.classList.add("loser");
