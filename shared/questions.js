@@ -4,11 +4,11 @@ export const TOPICS = [
     title: "Atletiek",
     icon: "🏃",
     questions: [
-      { q: "Hoe lang is de officiële marathonafstand?", a: "42,195 kilometer." },
-      { q: "Uit hoeveel onderdelen bestaat de tienkamp bij de mannen?", a: "Tien onderdelen." },
-      { q: "Welke hoogspringtechniek, waarbij de springer met de rug over de lat gaat, werd beroemd door Dick Fosbury?", a: "De Fosburyflop." },
-      { q: "Hoe heet het atletiekonderdeel waarbij vier lopers ieder een deel van de afstand lopen en een stok doorgeven?", a: "De estafette." },
-      { q: "Bij welke loopafstand wordt op een standaard atletiekbaan precies één volledige ronde gelopen?", a: "De 400 meter." }
+      { q: "Hoeveel meter is één standaardronde op een indoor-atletiekbaan (zoals Apeldoorn) met verhoogde bochten?", a: "200 meter." },
+      { q: "Wat is de afmeting van de wisselzone bij de 4×100 meter estafette?", a: "30 meter." },
+      { q: "Hoeveel meter is de aanloopstrook bij het verspringen minimaal lang?", a: "40 meter." },
+      { q: "Hoeveel gram weegt de speer bij het speerwerpen voor vrouwen?", a: "600 gram." },
+      { q: "Bij welk looponderdeel op de baan moeten atleten naast horden ook een waterbak passeren?", a: "(3000m) Steeplechase." }
     ]
   },
   {
@@ -16,11 +16,11 @@ export const TOPICS = [
     title: "Fietsen",
     icon: "🚴",
     questions: [
-      { q: "In welk jaar werd de eerste Tour de France georganiseerd?", a: "1903." },
-      { q: "Welke kleur heeft de trui van de leider in het algemeen klassement van de Tour de France?", a: "Geel." },
-      { q: "Hoe heet de wielerdiscipline die op een houten of betonnen ovale baan wordt gereden?", a: "Baanwielrennen." },
-      { q: "Wat meet een vermogensmeter op een racefiets, meestal uitgedrukt in watt?", a: "Het geleverde trapvermogen." },
-      { q: "Welke Italiaanse wedstrijd wordt samen met de Tour en de Vuelta een van de drie grote rondes genoemd?", a: "De Giro d’Italia." }
+      { q: "Welke 3 fietsonderdelen vormen samen de aandrijving?", a: "Trappers, ketting en tandwielen." },
+      { q: "Wat is de officiële naam van de drie grote wielerrondes die samen de Grote Rondes worden genoemd?", a: "Tour de France, Giro d’Italia en Vuelta a España." },
+      { q: "Hoe noem je het fenomeen waarbij een wielrenner vlak achter een andere renner fietst om uit de wind te blijven?", a: "Stayeren." },
+      { q: "Welke beroemde wielerwedstrijd staat bekend als de Hel van het Noorden?", a: "Parijs-Roubaix." },
+      { q: "Welke rem zit in de naaf?", a: "Een terugtraprem." }
     ]
   },
   {
@@ -36,18 +36,17 @@ export const TOPICS = [
     ]
   },
   {
-  id: "muziek",
-  title: "Muziek",
-  icon: "🎤",
-  questions: [
-    { q: "Flappie - Wat wordt er op de piep gezongen?", a: "Wat ik nu weet." },
-    { q: "Last Christmas - Wat wordt er op de piep gezongen?", a: "You still catch my eye." },
-    { q: "All I Want for Christmas Is You - Wat wordt er op de piep gezongen?", a: "And I dont care about the presents." },
-    { q: "Welk iconisch kerstnummer uit 1984 werd geschreven door Bob Geldof en Midge Ure voor het goede doel Band Aid?", a: "Do They Know It's Christmas?" },
-    { q: "Welke Nederlandse band scoorde in 2009 een grote kersthit met het nummer 'Being Alone at Christmas'?", a: "Miss Montreal." }
-  ]
-}
-,
+    id: "muziek",
+    title: "Muziek",
+    icon: "🎤",
+    questions: [
+      { q: "Flappie - Wat wordt er op de piep gezongen?", a: "Wat ik nu weet." },
+      { q: "Last Christmas - Wat wordt er op de piep gezongen?", a: "You still catch my eye." },
+      { q: "All I Want for Christmas Is You - Wat wordt er op de piep gezongen?", a: "And I dont care about the presents." },
+      { q: "Welk iconisch kerstnummer uit 1984 werd geschreven door Bob Geldof en Midge Ure voor het goede doel Band Aid?", a: "Do They Know It's Christmas?" },
+      { q: "Welke Nederlandse band scoorde in 2009 een grote kersthit met het nummer 'Being Alone at Christmas'?", a: "Miss Montreal." }
+    ]
+  },
   {
     id: "nederland",
     title: "Nederland",
@@ -59,18 +58,17 @@ export const TOPICS = [
       { q: "Aan hoeveel landen grenst het Koninkrijk der Nederlanden?", a: "3 landen." },
       { q: "Welke provincie heeft de meeste inwoners na Noord- en Zuid-Holland?", a: "Noord-Brabant." }
     ]
-  }
-,
+  },
   {
     id: "regering",
     title: "De regering",
     icon: "🏛️",
     questions: [
-      { q: "Wie is volgens de Nederlandse Grondwet het staatshoofd?", a: "De koning." },
-      { q: "Uit hoeveel leden bestaat de Tweede Kamer?", a: "150 leden." },
-      { q: "Hoeveel leden heeft de Eerste Kamer?", a: "75 leden." },
-      { q: "Welke twee kamers vormen samen de Staten-Generaal?", a: "De Eerste Kamer en de Tweede Kamer." },
-      { q: "Wie benoemt en ontslaat formeel de ministers en staatssecretarissen?", a: "De koning, bij koninklijk besluit (in de praktijk op voordracht van de minister-president)." }
+      { q: "Uit welke twee delen bestaat de regering van Nederland volgens de Grondwet?", a: "De koning en de ministers." },
+      { q: "Wie is sinds februari 2026 minister-president van Nederland?", a: "Rob Jetten." },
+      { q: "Welke drie partijen vormen het minderheidskabinet-Jetten?", a: "D66, VVD en CDA." },
+      { q: "Welk ministerie leidt de minister-president automatisch naast het voorzitterschap van de ministerraad?", a: "Het ministerie van Algemene Zaken." },
+      { q: "Waar vergadert de ministerraad wekelijks?", a: "In de Trêveszaal op het Binnenhof." }
     ]
   },
   {
@@ -90,11 +88,11 @@ export const TOPICS = [
     title: "Friesland",
     icon: "💙",
     questions: [
-      { q: "Wat is de hoofdstad van Friesland?", a: "Leeuwarden." },
-      { q: "Hoe heten de rode waterleliebladeren op de Friese vlag?", a: "Pompeblêden." },
-      { q: "Welke Friese stad staat bekend om haar Waterpoort?", a: "Sneek." },
-      { q: "Hoeveel steden doen mee aan de traditionele Elfstedentocht?", a: "Elf." },
-      { q: "Welke taal is naast het Nederlands officieel erkend in de provincie Friesland?", a: "Het Fries (Westerlauwers Fries)." }
+      { q: "Hoe vaak staan Pompeblêden op de Friese vlag?", a: "7x." },
+      { q: "Wat is de kleinste van de elf Friese steden?", a: "Sloten." },
+      { q: "Waarvoor staan de zeven pompeblêden op de Friese vlag volgens de historische duiding?", a: "Voor de Zeven Friese Zeelanden." },
+      { q: "Welk Fries gebouw staat sinds 1998 op de UNESCO Werelderfgoedlijst?", a: "Het Ir. D.F. Woudagemaal." },
+      { q: "Hoe heet het kleinste bewoonde Friese Waddeneiland?", a: "Schiermonnikoog." }
     ]
   },
   {
