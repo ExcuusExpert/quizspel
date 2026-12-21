@@ -427,8 +427,13 @@ export class QuizRoom extends DurableObject {
       if (game.status !== "finale" || !round || round.timer !== "running") return;
       round.elapsedMs = Math.min(round.durationMs, round.elapsedMs + (Date.now() - round.startedAt));
       round.startedAt = null;
-      round.timer = "paused";
-      this.event("finale-timer-pause");
+      if (round.elapsedMs >= round.durationMs) {
+        round.timer = "ended";
+        this.event("finale-time-ended");
+      } else {
+        round.timer = "paused";
+        this.event("finale-timer-pause");
+      }
       await this.saveAndBroadcast();
       return;
     }

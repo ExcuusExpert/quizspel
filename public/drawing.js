@@ -55,6 +55,13 @@ export function drawSegment(canvas, from, to) {
   context.lineWidth = 8;
   context.lineCap = "round";
   context.lineJoin = "round";
+  if (start.x === end.x && start.y === end.y) {
+    // Eén tik: een nul-lange lijn wordt in veel browsers niet getekend, dus teken een stip.
+    context.beginPath();
+    context.arc(start.x, start.y, context.lineWidth / 2, 0, Math.PI * 2);
+    context.fill();
+    return;
+  }
   context.beginPath();
   context.moveTo(start.x, start.y);
   context.lineTo(end.x, end.y);

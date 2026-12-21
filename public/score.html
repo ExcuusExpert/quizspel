@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090c14">
+  <meta name="theme-color" content="#eaeef5">
   <meta name="description" content="Live scorebord van Quiz Night.">
   <title>Quiz Night — Scorebord</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,14 +23,14 @@
     .score-shell .score-card{min-height:clamp(92px,14vh,154px);padding:clamp(12px,1.8vh,22px) clamp(16px,2.2vw,30px)}
     .score-shell .score-value{font-size:clamp(54px,7vw,92px);margin-top:clamp(7px,1.2vh,14px)}
     .score-shell .versus{width:clamp(38px,4vw,54px);height:clamp(38px,4vw,54px)}
-    .score-status{min-width:0;max-width:none;min-height:0;margin:0;padding:clamp(10px,1.3vh,16px) 18px;border:1px solid var(--line);border-radius:14px;background:var(--panel);text-align:center;color:#c5cede;font-size:clamp(11px,1.05vw,15px);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .score-status strong{color:white}
+    .score-status{min-width:0;max-width:none;min-height:0;margin:0;padding:clamp(10px,1.3vh,16px) 18px;border:1px solid var(--line);border-radius:14px;background:var(--panel);text-align:center;color:#272c34;font-size:clamp(11px,1.05vw,15px);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .score-status strong{color:#0f1626}
     #score-topic-section{min-height:0;display:flex;flex-direction:column;overflow:hidden}
     #score-topic-section .section-heading{align-items:center;margin:0 0 clamp(7px,1vh,12px);flex:none}
     #score-topic-section .section-heading h1{font-size:clamp(21px,2.3vw,31px);margin-top:3px}
     #score-topic-section .board-meta{padding:0;font-size:clamp(8px,.75vw,10px)}
     .score-topics{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(7px,.8vw,11px)}
-    .score-topic{display:flex;align-items:center;gap:clamp(7px,.8vw,12px);min-width:0;min-height:0;padding:clamp(8px,1.1vh,14px) clamp(9px,.9vw,15px);border:1px solid var(--line);border-radius:13px;background:rgba(18,23,36,.76);overflow:hidden}
+    .score-topic{display:flex;align-items:center;gap:clamp(7px,.8vw,12px);min-width:0;min-height:0;padding:clamp(8px,1.1vh,14px) clamp(9px,.9vw,15px);border:1px solid var(--line);border-radius:13px;background:rgba(241,242,245,0.76);overflow:hidden}
     .score-topic.done{border-color:rgba(45,212,164,.25)}
     .score-topic-icon{font-size:clamp(18px,1.7vw,25px);flex:none}
     .score-topic-info{min-width:0;flex:1;overflow:hidden}
@@ -38,44 +38,44 @@
     .score-topic-info strong{font-size:clamp(10px,.9vw,13px)}
     .score-topic-info small{margin-top:3px;color:var(--muted);font-size:clamp(8px,.7vw,10px)}
     .score-topic-result{font:700 clamp(9px,.8vw,12px) "Space Grotesk",sans-serif;color:var(--green);white-space:nowrap;flex:none}
-    .score-footer{text-align:center;color:#68758b;font-size:9px;letter-spacing:1.4px;margin:0;line-height:1}
+    .score-footer{text-align:center;color:#7d838e;font-size:9px;letter-spacing:1.4px;margin:0;line-height:1}
     .score-live{display:inline-flex;align-items:center;gap:9px}
     .score-live .live-dot{background:var(--green);box-shadow:0 0 12px rgba(45,212,164,.6)}
     /* Quizshow-effecten voor de televisie */
-    .show-overlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;pointer-events:none;background:radial-gradient(ellipse at center,rgba(8,12,23,.82),rgba(8,12,23,.94));opacity:0;visibility:hidden;transition:opacity .18s,visibility .18s}
+    .show-overlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;pointer-events:none;background:radial-gradient(ellipse at center,rgba(236,238,243,0.82),rgba(236,238,243,0.94));opacity:0;visibility:hidden;transition:opacity .18s,visibility .18s}
     .show-overlay.active{opacity:1;visibility:visible}
     .countdown-content{text-align:center;transform:scale(.72);opacity:0}
     .show-overlay.active .countdown-content{animation:countdown-pop .82s cubic-bezier(.16,.85,.25,1) both}
-    .countdown-kicker{font-size:clamp(14px,2vw,25px);font-weight:900;letter-spacing:.28em;color:#d4deef;text-transform:uppercase}
-    .countdown-number{font:900 clamp(120px,28vw,360px)/.95 "Space Grotesk",sans-serif;letter-spacing:-.08em;color:#fff;text-shadow:0 0 35px rgba(91,153,255,.55),0 12px 0 rgba(0,0,0,.2)}
-    .countdown-number.go{font-size:clamp(82px,18vw,230px);color:#45e0b0;text-shadow:0 0 45px rgba(45,212,164,.6)}
+    .countdown-kicker{font-size:clamp(14px,2vw,25px);font-weight:900;letter-spacing:.28em;color:#171c24;text-transform:uppercase}
+    .countdown-number{font:900 clamp(120px,28vw,360px)/.95 "Space Grotesk",sans-serif;letter-spacing:-.08em;color:#000000;text-shadow:0 0 35px rgba(91,153,255,.55),0 12px 0 rgba(0,0,0,0.09)}
+    .countdown-number.go{font-size:clamp(82px,18vw,230px);color:#24a87f;text-shadow:0 0 45px rgba(45,212,164,.6)}
     @keyframes countdown-pop{0%{transform:scale(.55);opacity:0}22%{transform:scale(1.08);opacity:1}72%{transform:scale(1);opacity:1}100%{transform:scale(.94);opacity:0}}
     .score-card.score-bump{animation:score-bump .75s cubic-bezier(.2,.8,.2,1)}
     @keyframes score-bump{0%,100%{transform:scale(1);filter:brightness(1)}35%{transform:scale(1.055);filter:brightness(1.65);box-shadow:0 0 45px var(--team-glow,rgba(255,255,255,.35))}}
     .score-card.score-red{--team-glow:rgba(255,80,100,.5)}.score-card.score-blue{--team-glow:rgba(65,145,255,.5)}
-    .score-gain{position:fixed;z-index:1001;left:50%;top:47%;transform:translate(-50%,-50%);font:900 clamp(48px,10vw,112px)/1 "Space Grotesk",sans-serif;letter-spacing:-.04em;opacity:0;pointer-events:none;text-shadow:0 5px 25px rgba(0,0,0,.5)}
-    .score-gain.red{color:#ff737b}.score-gain.blue{color:#68aaff}.score-gain.active{animation:gain-float 1.35s ease-out both}
+    .score-gain{position:fixed;z-index:1001;left:50%;top:47%;transform:translate(-50%,-50%);font:900 clamp(48px,10vw,112px)/1 "Space Grotesk",sans-serif;letter-spacing:-.04em;opacity:0;pointer-events:none;text-shadow:0 5px 25px rgba(0,0,0,0.225)}
+    .score-gain.red{color:#c20a15}.score-gain.blue{color:#0a5ac2}.score-gain.active{animation:gain-float 1.35s ease-out both}
     @keyframes gain-float{0%{opacity:0;transform:translate(-50%,15%) scale(.65)}18%{opacity:1;transform:translate(-50%,-8%) scale(1.08)}72%{opacity:1;transform:translate(-50%,-65%) scale(1)}100%{opacity:0;transform:translate(-50%,-105%) scale(.94)}}
     /* Tijdens de tekenronde krijgen beide tekeningen de beschikbare schermruimte. */
     .score-drawing-section{min-height:0;display:flex;flex-direction:column;margin:0;padding:clamp(10px,1.5vh,18px);overflow:hidden}
     .score-drawing-heading{flex:none;margin:0 0 clamp(8px,1vh,14px);text-align:center}
     .score-drawing-heading h2{margin:5px 0;font:700 clamp(19px,2.5vw,32px)/1.08 "Space Grotesk",sans-serif}
-    .score-drawing-heading p{margin:0;color:#9da9bd;font-size:clamp(10px,.95vw,13px)}
+    .score-drawing-heading p{margin:0;color:#4a505a;font-size:clamp(10px,.95vw,13px)}
     .flappy-score-grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,26px);align-items:center}
     .flappy-score-card{min-width:0;border:1px solid var(--line);border-radius:20px;padding:clamp(16px,2.4vw,32px);background:var(--panel);display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.3vh,16px)}
     .flappy-score-card>span{font-size:clamp(11px,1.1vw,16px);font-weight:900;letter-spacing:2px}
-    .flappy-score-card strong{font:700 clamp(54px,8vw,112px)/1 "Space Grotesk",sans-serif;color:white}
-    .flappy-score-card small{font-size:clamp(11px,1vw,15px);color:#aab7ca}
-    .flappy-score-red>span{color:#ff737b}.flappy-score-blue>span{color:#68aaff}
-    .flappy-score-track{height:13px;width:100%;border-radius:20px;background:#273246;overflow:hidden}
+    .flappy-score-card strong{font:700 clamp(54px,8vw,112px)/1 "Space Grotesk",sans-serif;color:#0f1626}
+    .flappy-score-card small{font-size:clamp(11px,1vw,15px);color:#3d444d}
+    .flappy-score-red>span{color:#c20a15}.flappy-score-blue>span{color:#0a5ac2}
+    .flappy-score-track{height:13px;width:100%;border-radius:20px;background:#f9f9fa;overflow:hidden}
     .flappy-score-track i{display:block;height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#ff5865,#ff9b72);transition:width .25s}
     .flappy-score-blue .flappy-score-track i{background:linear-gradient(90deg,#3988ff,#65d0ff)}
-    .flappy-score-footer{text-align:center;color:#c5cede;font-size:clamp(12px,1.1vw,16px);font-weight:700}
+    .flappy-score-footer{text-align:center;color:#272c34;font-size:clamp(12px,1.1vw,16px);font-weight:700}
     .score-drawing-grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1.4vw,18px)}
     .score-drawing-card{display:flex;flex-direction:column;min-width:0;min-height:0;padding:clamp(8px,1vw,13px);overflow:hidden}
     .score-drawing-team{flex:none;margin:0 0 8px;font-size:clamp(9px,.85vw,12px)}
     .score-drawing-card canvas{display:block;flex:1;min-width:0;min-height:0;width:100%;height:100%;aspect-ratio:auto;object-fit:contain;border-radius:10px;background:#fff}
-    .score-drawing-card p{flex:none;margin:7px 0 0;color:#94a1b6;font-size:clamp(9px,.8vw,11px);text-align:center}
+    .score-drawing-card p{flex:none;margin:7px 0 0;color:#515862;font-size:clamp(9px,.8vw,11px);text-align:center}
     body.score-drawing-mode .score-hero p{display:none}
     body.score-drawing-mode .score-hero h1{font-size:clamp(22px,2.8vw,36px)}
     body.score-drawing-mode .score-shell{grid-template-rows:auto auto auto auto minmax(0,1fr) auto}
@@ -120,6 +120,18 @@
     }
   </style>
   <link rel="stylesheet" href="/finale.css">
+  <style id="tv-lean">
+    /* TV-zuinig: geen blur-filters, geen backdrop-filter, geen oneindige animaties, geen grote schaduwen */
+    body.score-page{background:radial-gradient(circle at 4% 22%,rgba(250,52,83,.10),transparent 38%),radial-gradient(circle at 96% 48%,rgba(23,110,232,.10),transparent 40%),var(--bg)}
+    .ambient{display:none!important}
+    .score-card::after,.topic-tile::after{display:none!important}
+    .score-card,.score-topic,.score-drawing-card,.score-status,.score-flappy-card{box-shadow:none!important}
+    .pulse-ring,.live-dot,.finale-clock.finale-warning{animation:none!important}
+    .score-card.score-bump{animation:score-bump-lite .6s ease-out}
+    @keyframes score-bump-lite{0%,100%{transform:scale(1)}40%{transform:scale(1.04)}}
+    .finale-bar i{transition:none}
+    .finale-clock,.countdown-number,.score-gain{text-shadow:none!important}
+  </style>
 </head>
 <body class="host-body score-page">
   <div class="ambient ambient-red"></div><div class="ambient ambient-blue"></div>
@@ -264,26 +276,29 @@
       document.body.classList.toggle('score-finale-mode', visible);
       if (visible) { $('score-topic-section').classList.add('hidden'); updateFinaleClock(); }
     }
+    const domCache = {};
+    function setTxt(id, value) { value = String(value); if (domCache[id] === value) return; domCache[id] = value; $(id).textContent = value; }
+    function setWidth(id, percent) { const v = Math.round(percent * 2) / 2 + '%'; if (domCache['w' + id] === v) return; domCache['w' + id] = v; $(id).style.width = v; }
     function updateFinaleClock() {
       if (!lastState || lastState.status !== 'finale' || !lastState.finaleRound) return;
       const t = finaleTimes(lastState.finaleRound, serverOffset);
       finaleSound.process(t);
-      $('score-finale-clock').textContent = formatClock(t.remaining);
+      setTxt('score-finale-clock', formatClock(t.remaining));
       $('score-finale-clock').classList.toggle('finale-warning', t.running && t.remaining <= 10000);
       $('score-finale-clock').classList.toggle('finale-ended', t.ended);
-      $('score-finale-turn-number').textContent = t.turnIndex;
-      $('score-finale-turn-total').textContent = t.totalTurns;
+      setTxt('score-finale-turn-number', t.turnIndex);
+      setTxt('score-finale-turn-total', t.totalTurns);
       const secondsLeft = t.ended ? 0 : Math.ceil(t.turnRemaining / 1000);
-      $('score-finale-turn-seconds').textContent = secondsLeft;
+      setTxt('score-finale-turn-seconds', secondsLeft);
       $('score-finale-turn').classList.toggle('finale-soon', t.running && secondsLeft <= 3);
-      $('score-finale-turn-bar').style.width = `${t.turnProgress * 100}%`;
-      $('score-finale-total-bar').style.width = `${t.totalProgress * 100}%`;
+      setWidth('score-finale-turn-bar', t.turnProgress * 100);
+      setWidth('score-finale-total-bar', t.totalProgress * 100);
       if (t.running && lastFinaleTurn !== null && t.turnIndex !== lastFinaleTurn) {
         const el = $('score-finale-turn'); el.classList.remove('finale-swap'); void el.offsetWidth; el.classList.add('finale-swap');
       }
       lastFinaleTurn = t.turnIndex;
-      $('score-finale-status').textContent = t.ended ? '⏰ Tijd is om! Bekijk samen het kunstwerk.' : t.running ? 'Teken! Na 10 seconden de stift doorgeven — niet overleggen!' : t.paused ? 'Gepauzeerd…' : 'Maak je klaar — de host start de timer zo.';
-      $('score-sound-button').textContent = finaleSound.enabled ? '🔊 Geluid op tv aan' : '🔇 Geluid op tv aanzetten';
+      setTxt('score-finale-status', t.ended ? '⏰ Tijd is om! Bekijk samen het kunstwerk.' : t.running ? 'Teken! Na 10 seconden de stift doorgeven — niet overleggen!' : t.paused ? 'Gepauzeerd…' : 'Maak je klaar — de host start de timer zo.');
+      setTxt('score-sound-button', finaleSound.enabled ? '🔊 Geluid op tv aan' : '🔇 Geluid op tv aanzetten');
     }
     function render(state) {
       const previous = lastState;
@@ -294,8 +309,9 @@
         const blueGain = (state.scores?.blue || 0) - (previous.scores?.blue || 0);
         if (redGain > 0) showScoreGain('red', redGain);
         if (blueGain > 0) showScoreGain('blue', blueGain);
-        if (redGain < 0) showScoreGain('red', redGain);
-        if (blueGain < 0) showScoreGain('blue', blueGain);
+        const manual = state.lastEvent?.type === 'score-adjusted' && state.lastEvent.id !== lastEventId;
+        if (manual && redGain < 0) showScoreGain('red', redGain);
+        if (manual && blueGain < 0) showScoreGain('blue', blueGain);
       }
       handleShowEvents(state);
       $('score-red').textContent = state.scores.red;
@@ -334,11 +350,19 @@
       renderFlappy(state);
       renderFinale(state);
     }
+    let lastKey = '';
+    function onState(state) {
+      const key = JSON.stringify({ ...state, serverNow: 0 });
+      const same = key === lastKey && state.status !== 'drawing';
+      lastKey = key;
+      if (same) { if (typeof state.serverNow === 'number') serverOffset = state.serverNow - Date.now(); return; }
+      render(state);
+    }
     async function refresh() {
       try {
         const response = await fetch('/api/score-state', { cache: 'no-store' });
         if (!response.ok) throw new Error('offline');
-        render(await response.json());
+        onState(await response.json());
         $('score-live-dot').classList.add('online'); $('score-connection').textContent = 'LIVE VERBONDEN';
       } catch {
         $('score-live-dot').classList.remove('online'); $('score-connection').textContent = 'OPNIEUW VERBINDEN';

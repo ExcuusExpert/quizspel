@@ -2,8 +2,8 @@
 <html lang="nl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <meta name="theme-color" content="#07152b">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eaeef5">
   <title>Team Blauw — Kerstavond 2026</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,7 +24,7 @@
       gap: 8px;
     }
     .christmas-badge strong {
-      background: linear-gradient(90deg, #ffffff, #fde047);
+      background: linear-gradient(90deg, #141a29, #b45309);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       letter-spacing: 0.02em;
@@ -41,7 +41,7 @@
     .snowflake {
       position: absolute;
       top: -10%;
-      color: rgba(255, 255, 255, 0.25);
+      color: rgba(0,0,0,0.25);
       font-size: 1.1rem;
       user-select: none;
       animation: fall linear infinite;
@@ -84,10 +84,11 @@
         <span style="font-size: 1.4rem;">🎄</span>
         <span>
           <strong>KERSTAVOND 2026</strong>
-          <small style="color: #fde047;">✨ LIVE QUIZ</small>
+          <small style="color: #b45309;">✨ LIVE QUIZ</small>
         </span>
       </div>
       <div class="phone-connection">
+        <button class="fullscreen-button hidden" id="fullscreen-button" type="button" aria-label="Volledig scherm" title="Volledig scherm">⛶</button>
         <span class="live-dot" id="phone-live-dot"></span>
         <span id="phone-connection-label">Verbinden…</span>
       </div>
@@ -120,7 +121,7 @@
         <button class="drawing-tool-button" id="drawing-undo" type="button">↶ Ongedaan maken</button>
         <button class="drawing-tool-button" id="drawing-clear" type="button">Wissen</button>
       </div>
-      <p class="drawing-phone-tip">Teken met je vinger op het witte vlak.</p>
+      <p class="drawing-phone-tip">Teken met je vinger of pen op het witte vlak.</p>
     </section>
 
     <section class="flappy-phone-panel hidden" id="flappy-panel">

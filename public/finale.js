@@ -7,7 +7,7 @@ export function finaleTimes(round, offset = 0) {
   let elapsed = round?.elapsedMs || 0;
   if (timer === "running" && round?.startedAt) elapsed += Date.now() + offset - round.startedAt;
   elapsed = Math.max(0, Math.min(durationMs, elapsed));
-  const ended = timer === "ended" || (timer === "running" && elapsed >= durationMs);
+  const ended = timer === "ended" || elapsed >= durationMs;
   const running = timer === "running" && !ended;
   const totalTurns = Math.ceil(durationMs / turnMs);
   const turnIndex = Math.min(totalTurns, Math.floor(elapsed / turnMs) + 1);

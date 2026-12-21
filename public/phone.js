@@ -220,7 +220,7 @@ function render(state) {
   const flappyMode = state.selectedTopicType === "flappy" && ["ready", "flappy", "flappy-review", "flappy-judged"].includes(state.status);
   els.buzzerPanel.classList.toggle("hidden", drawingMode || flappyMode);
   els.drawingPanel.classList.toggle("hidden", !drawingMode);
-  els.footerInstruction.textContent = drawingMode ? "5 OPDRACHTEN · 40 SECONDEN" : flappyMode ? "3 POGINGEN · VERZAMEL METERS" : "ÉÉN DRUK · ÉÉN KANS";
+  els.footerInstruction.textContent = state.selectedTopicType === "finale" ? "3 MINUTEN · SAMEN TEKENEN" : drawingMode ? "5 OPDRACHTEN · 40 SECONDEN" : flappyMode ? "3 POGINGEN · VERZAMEL METERS" : "ÉÉN DRUK · ÉÉN KANS";
   renderFlappy(state);
 
   if (!online) {
@@ -260,7 +260,17 @@ function render(state) {
     return;
   }
 
-  if (state.status === "lobby") {
+  const finaleSelected = state.selectedTopicType === "finale";
+  if (state.status === "finale" || (state.status === "ready" && finaleSelected)) {
+    const live = state.status === "finale";
+    els.status.textContent = live ? "De finale is bezig!" : "De finale: iedereen samen!";
+    els.label.textContent = live ? "TEKEN" : "SAMEN";
+    els.subtitle.textContent = live ? "OP HET PAPIER" : "AAN TAFEL";
+    els.helper.textContent = live
+      ? "Leg je telefoon neer en teken om de beurt max. 10 seconden. Niet overleggen!"
+      : "De teams zijn opgeheven. Kom allemaal aan tafel voor het groepskunstwerk.";
+    els.button.classList.add("ready");
+  } else if (state.status === "lobby") {
     els.status.textContent = "Wacht op nieuw onderwerp...";
     els.label.textContent = "WACHT";
     els.subtitle.textContent = "OP HET SPELBORD";
@@ -276,7 +286,7 @@ function render(state) {
     els.status.textContent = `Onderwerp: ${state.selectedTopicTitle} · Vraag ${state.questionIndex + 1} van 5`;
     els.label.textContent = "DRUK NU!";
     els.subtitle.textContent = "WEES ALS EERSTE";
-    els.helper.textContent = "Druk één keer. Daarna wordt de buzzer automatisch vergrendeld.";
+    els.helper.textContent = "Tik of druk op de spatiebalk — één keer. Daarna wordt de buzzer automatisch vergrendeld.";
     els.button.classList.add("active");
     els.button.disabled = false;
   } else if (state.status === "buzzed") {
@@ -325,7 +335,7 @@ function connect() {
   socket.addEventListener("error", () => setConnection(false));
 }
 
-els.button.addEventListener("click", () => {
+function buzz() {
   if (!currentState || currentState.status !== "question" || !socket || socket.readyState !== WebSocket.OPEN || localPressed) return;
   localPressed = true;
   els.button.disabled = true;
@@ -334,7 +344,33 @@ els.button.addEventListener("click", () => {
   els.label.textContent = "VERSTUURD";
   els.subtitle.textContent = "WACHT OP UITSLAG";
   socket.send(JSON.stringify({ type: "action", action: "buzz" }));
+}
+
+// Reageer direct bij aanraking (touchscreen/muis) in plaats van pas bij loslaten.
+els.button.addEventListener("pointerdown", (event) => {
+  if (event.pointerType === "mouse" && event.button !== 0) return;
+  event.preventDefault();
+  buzz();
 });
+els.button.addEventListener("click", buzz); // toetsenbord (Enter) en vangnet
+els.button.addEventListener("contextmenu", (event) => event.preventDefault()); // lang indrukken op touchscreen
+document.addEventListener("keydown", (event) => {
+  if (event.code !== "Space" && event.code !== "Enter") return;
+  if (event.repeat || event.target.closest?.("canvas, input, textarea")) return;
+  if (currentState?.status !== "question") return;
+  event.preventDefault();
+  buzz();
+});
+
+// Volledig scherm (handig op een laptop)
+const fullscreenButton = $("fullscreen-button");
+if (fullscreenButton && document.fullscreenEnabled) {
+  fullscreenButton.classList.remove("hidden");
+  fullscreenButton.addEventListener("click", () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else document.documentElement.requestFullscreen().catch(() => {});
+  });
+}
 
 els.drawingCanvas.addEventListener("pointerdown", (event) => {
   if (!canDraw() || drawingStrokes.length >= 100) return;

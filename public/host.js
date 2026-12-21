@@ -1,4 +1,5 @@
 import { paintDrawing } from "./drawing.js";
+import { finaleTimes, formatClock, createFinaleSound } from "./finale.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -30,8 +31,12 @@ let lastEventId = null;
 let currentState = null;
 let audioContext = null;
 let toastTimer = null;
+let serverOffset = 0;
+let lastFinaleTurn = null;
+const finaleSound = createFinaleSound();
 
 function audioReady() {
+  finaleSound.unlock();
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   if (!AudioContextClass) return;
   if (!audioContext) audioContext = new AudioContextClass();
@@ -99,12 +104,15 @@ function setStage(state) {
   const showQuestion = state.status === "question" || state.status === "buzzed";
   const showDrawing = ["drawing", "drawing-review", "drawing-judged"].includes(state.status);
   const showFlappy = ["flappy", "flappy-review", "flappy-judged"].includes(state.status);
+  const showFinale = state.status === "finale";
   const showFinish = state.status === "finished";
   els.board.classList.toggle("hidden", !showBoard);
   els.ready.classList.toggle("hidden", !showReady);
   els.question.classList.toggle("hidden", !showQuestion);
   els.drawing.classList.toggle("hidden", !showDrawing);
   els.flappy.classList.toggle("hidden", !showFlappy);
+  $("finale-section").classList.toggle("hidden", !showFinale);
+  document.body.classList.toggle("finale-mode", showFinale);
   els.finish.classList.toggle("hidden", !showFinish);
 }
 
@@ -117,8 +125,10 @@ function renderTopics(state) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = `topic-tile${completed ? " completed" : ""}`;
-    button.disabled = completed || state.status !== "lobby";
-    button.style.setProperty("--tile-color", topic.id === "atletiek" || topic.id === "fietsen" || topic.id === "schaatsen" ? "#e9a34b" : topic.id === "muziek" || topic.id === "nederland" || topic.id === "regering" ? "#4a9cff" : topic.id === "bergen" || topic.id === "friesland" ? "#2dd4a4" : topic.id === "kerst" || topic.id === "oud-en-nieuw" ? "#fb7185" : "#a78bfa");
+    const othersDone = state.topics.filter((t) => t.type !== "finale").every((t) => state.completedTopics.includes(t.id));
+    const locked = topic.type === "finale" && !othersDone;
+    button.disabled = completed || locked || state.status !== "lobby";
+    button.style.setProperty("--tile-color", topic.id === "atletiek" || topic.id === "fietsen" || topic.id === "schaatsen" ? "#e9a34b" : topic.id === "muziek" || topic.id === "nederland" || topic.id === "regering" ? "#4a9cff" : topic.id === "bergen" || topic.id === "friesland" ? "#2dd4a4" : topic.id === "kerst" || topic.id === "finale" || topic.id === "oud-en-nieuw" ? "#fb7185" : "#a78bfa");
     const icon = document.createElement("span");
     icon.className = "topic-icon";
     icon.textContent = topic.icon;
@@ -127,7 +137,8 @@ function renderTopics(state) {
     title.textContent = topic.title;
     const status = document.createElement("span");
     status.className = "topic-state";
-    if (!completed) status.textContent = topic.type === "drawing" ? "5 TEKENINGEN · KIES" : "5 VRAGEN · KIES";
+    if (!completed) status.textContent = topic.type === "finale" ? (locked ? "EERST DE ANDERE RONDES" : "3 MINUTEN · SAMEN · KIES") : topic.type === "drawing" ? "5 TEKENINGEN · KIES" : "5 VRAGEN · KIES";
+    else if (result?.together) status.textContent = "GESPEELD · SAMEN";
     else if (result?.winner === "red") status.textContent = `GESPEELD · ROOD ${result.points.red}–${result.points.blue}`;
     else if (result?.winner === "blue") status.textContent = `GESPEELD · BLAUW ${result.points.blue}–${result.points.red}`;
     else status.textContent = "GESPEELD · GELIJKSPEL";
@@ -144,14 +155,15 @@ function renderConnections(state) {
   };
   set(els.redStatus, state.connected.red);
   set(els.blueStatus, state.connected.blue);
-  els.readyRed.textContent = state.connected.red ? "Telefoon verbonden" : "Wacht op telefoon";
-  els.readyBlue.textContent = state.connected.blue ? "Telefoon verbonden" : "Wacht op telefoon";
+  els.readyRed.textContent = state.connected.red ? "Buzzer verbonden" : "Wacht op buzzer";
+  els.readyBlue.textContent = state.connected.blue ? "Buzzer verbonden" : "Wacht op buzzer";
   els.readyRed.parentElement.classList.toggle("connected", state.connected.red);
   els.readyBlue.parentElement.classList.toggle("connected", state.connected.blue);
 }
 
 function render(state) {
   currentState = state;
+  if (typeof state.serverNow === "number") serverOffset = state.serverNow - Date.now();
   const normalLights = state.lightMode !== "off";
   els.lightNormal.classList.toggle("is-active", normalLights);
   els.lightOff.classList.toggle("is-active", !normalLights);
@@ -168,11 +180,15 @@ function render(state) {
     els.readyTitle.textContent = state.selectedTopicTitle || "Onderwerp";
     const isDrawing = state.selectedTopicType === "drawing";
     const isFlappy = state.selectedTopicType === "flappy";
-    els.readyInstruction.innerHTML = isDrawing
+    const isFinale = state.selectedTopicType === "finale";
+    $("player-readiness").classList.toggle("hidden", isFinale);
+    els.readyInstruction.innerHTML = isFinale
+      ? "We heffen de twee teams op! Leg <strong>1 groot vel papier</strong> en een stift op tafel. Iedereen tekent om de beurt <strong>max. 10 seconden</strong> en geeft de stift direct door. Overleggen mag niet!"
+      : isDrawing
       ? "Beide teams tekenen op hun tablet. Jullie krijgen <strong>5 opdrachten</strong> en per tekening <strong>40 seconden</strong>."
-      : isFlappy ? "Beide teams spelen <strong>3 pogingen</strong> op hun telefoon. De verste afstand wint <strong>5 punten</strong>." : "Stuur beide <strong>1 speler</strong> naar voren voor het duel!";
-    els.readyStageKicker.textContent = isDrawing ? "NIEUWE TEKENRONDE" : isFlappy ? "NIEUWE FLAPPY CHALLENGE" : "NIEUW DUEL";
-    $("start-duel-button").innerHTML = isDrawing ? "START TEKENRONDE <span>→</span>" : isFlappy ? "START FLAPPY CHALLENGE <span>→</span>" : "START DUEL <span>→</span>";
+      : isFlappy ? "Beide teams spelen <strong>3 pogingen</strong> op hun eigen scherm. De verste afstand wint <strong>5 punten</strong>." : "Stuur beide <strong>1 speler</strong> naar voren voor het duel!";
+    els.readyStageKicker.textContent = isFinale ? "DE FINALE" : isDrawing ? "NIEUWE TEKENRONDE" : isFlappy ? "NIEUWE FLAPPY CHALLENGE" : "NIEUW DUEL";
+    $("start-duel-button").innerHTML = isFinale ? "START DE FINALE <span>→</span>" : isDrawing ? "START TEKENRONDE <span>→</span>" : isFlappy ? "START FLAPPY CHALLENGE <span>→</span>" : "START DUEL <span>→</span>";
   }
 
   if (["drawing", "drawing-review", "drawing-judged"].includes(state.status) && state.drawingRound) {
@@ -232,17 +248,19 @@ function render(state) {
     if (buzzed) {
       const name = state.buzzedBy === "red" ? "TEAM ROOD" : "TEAM BLAUW";
       els.buzzerTeamLabel.textContent = `${name} HEEFT GEDRUKT!`;
-      els.buzzerTeamLabel.style.color = state.buzzedBy === "red" ? "#ff7180" : "#75b8ff";
+      els.buzzerTeamLabel.style.color = state.buzzedBy === "red" ? "#d62a45" : "#1f6fd1";
     }
     $("show-answer-button").disabled = state.answerShown;
     $("show-answer-button").textContent = state.answerShown ? "✓ Antwoord getoond" : "◉ Toon antwoord";
     els.duelPoints.textContent = `DUELSCORE · ROOD ${state.roundPoints.red} — ${state.roundPoints.blue} BLAUW`;
   }
 
+  if (state.status === "finale") updateFinaleUi();
+
   if (state.status === "finished") {
     const winner = state.scores.red > state.scores.blue ? "red" : state.scores.blue > state.scores.red ? "blue" : "tie";
     els.finishTitle.textContent = winner === "tie" ? "HET IS GELIJKSPEL!" : `TEAM ${winner === "red" ? "ROOD" : "BLAUW"} WINT!`;
-    els.finishTitle.style.color = winner === "red" ? "#ff7180" : winner === "blue" ? "#75b8ff" : "#f6d58a";
+    els.finishTitle.style.color = winner === "red" ? "#d62a45" : winner === "blue" ? "#1f6fd1" : "#b7791f";
     els.finishSubtitle.textContent = winner === "tie" ? "Wat een strijd. Beide teams eindigen gelijk." : "Wat een strijd. Dit is de eindstand.";
     els.finalRed.textContent = state.scores.red;
     els.finalBlue.textContent = state.scores.blue;
@@ -255,7 +273,11 @@ function render(state) {
 }
 
 function handleEvent(event) {
-  playSound(event.type);
+  if (event.type === "finale-timer-start") finaleSound.play("start");
+  else if (event.type === "finale-timer-pause") finaleSound.play("pause");
+  else if (event.type === "finale-timer-resume") finaleSound.play("start");
+  else if (event.type === "finale-time-ended") { /* gong komt uit de timer-ticker */ }
+  else playSound(event.type);
   const teamName = event.team === "red" ? "Team Rood" : event.team === "blue" ? "Team Blauw" : "";
   const messages = {
     "topic-selected": "Onderwerp gekozen. Stuur beide spelers naar voren!",
@@ -265,6 +287,9 @@ function handleEvent(event) {
     "flappy-started": "Flappy Challenge gestart! Beide teams hebben drie pogingen.",
     "flappy-time-ended": "Alle pogingen zijn voltooid. Kies de winnaar voor vijf punten!",
     "flappy-judged": event.winner === "tie" ? "Flappy Challenge eindigt gelijk." : `${event.winner === "red" ? "Team Rood" : "Team Blauw"} wint vijf punten!`,
+    "finale-started": "De finale! Start de timer als iedereen klaarstaat.",
+    "finale-time-ended": "Tijd is om! Bekijk het kunstwerk.",
+    "score-adjusted": `${teamName}: score aangepast (${event.delta > 0 ? "+" : "−"}${Math.abs(event.delta || 0)}).`,
     "drawing-time-ended": "Tijd is om! Bekijk de tekeningen op het scorebord.",
     "drawing-judged": event.winner === "tie" ? "De tekeningen eindigen gelijk." : `${event.winner === "red" ? "Team Rood" : "Team Blauw"} krijgt een punt voor de tekening!`,
     buzzed: `${teamName} was als eerste!`,
@@ -277,6 +302,37 @@ function handleEvent(event) {
     "new-game": "Nieuw spel gestart. Succes allebei!"
   };
   if (messages[event.type]) showToast(messages[event.type]);
+}
+
+function updateFinaleUi() {
+  const state = currentState;
+  if (!state || state.status !== "finale" || !state.finaleRound) return;
+  const t = finaleTimes(state.finaleRound, serverOffset);
+  finaleSound.process(t);
+  $("finale-clock").textContent = formatClock(t.remaining);
+  $("finale-clock").classList.toggle("finale-warning", t.running && t.remaining <= 10000);
+  $("finale-clock").classList.toggle("finale-ended", t.ended);
+  $("finale-turn-number").textContent = t.turnIndex;
+  $("finale-turn-total").textContent = t.totalTurns;
+  const secondsLeft = t.ended ? 0 : Math.ceil(t.turnRemaining / 1000);
+  $("finale-turn-seconds").textContent = secondsLeft;
+  $("finale-turn").classList.toggle("finale-soon", t.running && secondsLeft <= 3);
+  $("finale-turn-bar").style.width = `${t.turnProgress * 100}%`;
+  $("finale-total-bar").style.width = `${t.totalProgress * 100}%`;
+  if (t.running && lastFinaleTurn !== null && t.turnIndex !== lastFinaleTurn) {
+    const turnEl = $("finale-turn");
+    turnEl.classList.remove("finale-swap");
+    void turnEl.offsetWidth;
+    turnEl.classList.add("finale-swap");
+  }
+  lastFinaleTurn = t.turnIndex;
+  $("finale-status").textContent = t.ended ? "TIJD IS OM" : t.running ? "LIVE · TEKENEN MAAR!" : t.paused ? "GEPAUZEERD" : "KLAAR OM TE STARTEN";
+  $("finale-start-button").disabled = t.running || t.ended;
+  $("finale-start-button").textContent = t.paused ? "▶ HERVAT" : "▶ START TIMER";
+  $("finale-pause-button").disabled = !t.running;
+  $("finale-reset-button").disabled = t.idle;
+  $("finale-ended-box").classList.toggle("hidden", !t.ended);
+  $("finale-sound-button").textContent = finaleSound.enabled ? "🔊 Geluid aan" : "🔇 Geluid uit";
 }
 
 function sendAction(action, payload = {}) {
@@ -373,6 +429,16 @@ $("flappy-red-wins").addEventListener("click", () => sendAction("award-flappy", 
 $("flappy-blue-wins").addEventListener("click", () => sendAction("award-flappy", { winner: "blue" }));
 $("flappy-tie").addEventListener("click", () => sendAction("award-flappy", { winner: "tie" }));
 $("finish-flappy-button").addEventListener("click", () => sendAction("finish-flappy"));
+$("finale-start-button").addEventListener("click", () => sendAction("finale-start"));
+$("finale-pause-button").addEventListener("click", () => sendAction("finale-pause"));
+$("finale-reset-button").addEventListener("click", () => {
+  if (confirm("Timer terugzetten naar 3:00?")) sendAction("finale-reset");
+});
+$("finish-finale-button").addEventListener("click", () => sendAction("finish-finale"));
+$("finale-sound-button").addEventListener("click", () => { finaleSound.setEnabled(!finaleSound.enabled); updateFinaleUi(); });
+document.querySelectorAll(".score-adjust-button").forEach((button) => {
+  button.addEventListener("click", () => sendAction("adjust-score", { team: button.dataset.team, delta: Number(button.dataset.delta) }));
+});
 $("light-normal-button").addEventListener("click", () => sendAction("set-light-mode", { mode: "normal" }));
 $("light-off-button").addEventListener("click", () => sendAction("set-light-mode", { mode: "off" }));
 
@@ -390,5 +456,6 @@ function setJoinLinks() {
 
 setJoinLinks();
 setInterval(updateDrawingClock, 200);
+setInterval(updateFinaleUi, 100);
 loadBuildVersion();
 if (token) connect();

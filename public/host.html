@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090c14">
+  <meta name="theme-color" content="#eaeef5">
   <meta name="description" content="Live quizspel voor Team Rood en Team Blauw.">
   <title>Quiz Night — Host</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -82,8 +82,8 @@
           <h1 id="ready-title">Fietsen</h1>
           <p class="ready-instruction" id="ready-instruction">Stuur beide <strong>1 speler</strong> naar voren voor het duel!</p>
           <div class="player-readiness" id="player-readiness">
-            <div class="readiness-team red-readiness"><span class="team-dot"></span><span>Team Rood</span><b id="ready-red">Wacht op telefoon</b></div>
-            <div class="readiness-team blue-readiness"><span class="team-dot"></span><span>Team Blauw</span><b id="ready-blue">Wacht op telefoon</b></div>
+            <div class="readiness-team red-readiness"><span class="team-dot"></span><span>Team Rood</span><b id="ready-red">Wacht op buzzer</b></div>
+            <div class="readiness-team blue-readiness"><span class="team-dot"></span><span>Team Blauw</span><b id="ready-blue">Wacht op buzzer</b></div>
           </div>
           <button class="button button-primary button-start" id="start-duel-button" type="button">START DUEL <span>→</span></button>
           <button class="text-button" id="cancel-topic-button" type="button">← Terug naar onderwerpen</button>
@@ -150,7 +150,7 @@
         <div class="stage-topline"><span class="stage-kicker">FLAPPY CHALLENGE · 3 POGINGEN</span><span class="stage-counter" id="host-flappy-status">LIVE</span></div>
         <div class="drawing-host-card flappy-host-card">
           <div class="eyebrow">VERSTE AFSTAND WINT</div><h1>Flappy Challenge</h1>
-          <p class="drawing-host-status" id="host-flappy-instruction">Beide teams spelen drie pogingen op hun telefoon.</p>
+          <p class="drawing-host-status" id="host-flappy-instruction">Beide teams spelen drie pogingen op hun eigen scherm.</p>
           <div class="flappy-host-scores">
             <article><span>TEAM ROOD</span><strong id="host-flappy-red">0 m</strong><small id="host-flappy-red-attempts">0 / 3 pogingen</small></article>
             <article><span>TEAM BLAUW</span><strong id="host-flappy-blue">0 m</strong><small id="host-flappy-blue-attempts">0 / 3 pogingen</small></article>
@@ -212,8 +212,8 @@
       </section>
     </main>
 
-    <section class="join-section" aria-label="Verbind de telefoons">
-      <div class="join-heading"><div><div class="eyebrow">VERBIND DE SPELERS</div><h2>De buzzers</h2></div><span class="join-hint">Scan de QR-code met beide telefoons</span></div>
+    <section class="join-section" aria-label="Verbind de buzzers">
+      <div class="join-heading"><div><div class="eyebrow">VERBIND DE SPELERS</div><h2>De buzzers</h2></div><span class="join-hint">Open de link op beide laptops (of scan de QR-code)</span></div>
       <div class="join-grid">
         <article class="join-card join-red">
           <div class="join-card-copy"><span class="join-chip">SPELER 1</span><h3>Team Rood</h3><a id="red-join-link" href="/team-rood">/team-rood</a><div class="join-status"><span class="team-dot"></span><span id="red-connect-status">Niet verbonden</span></div></div>

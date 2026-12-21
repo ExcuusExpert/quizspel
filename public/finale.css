@@ -1,0 +1,68 @@
+/* De finale: groepskunstwerk met timer */
+.finale-card{overflow:hidden;padding:clamp(22px,3.5vw,38px);border:1px solid rgba(0,0,0,0.1);border-radius:24px;background:radial-gradient(circle at 50% 0%,rgba(45,212,164,.16),transparent 46%),linear-gradient(145deg,rgba(243,244,246,0.98),rgba(238,240,244,0.98));text-align:center}
+.finale-card h1{margin:8px 0 10px;font:700 clamp(30px,5vw,52px)/1.1 "Space Grotesk",sans-serif;letter-spacing:-1.4px}
+.finale-rules{display:inline-block;margin:6px auto 0;padding:0;list-style:none;text-align:left;color:#2f343e;font-size:13px;line-height:1.6}
+.finale-rules li::before{content:"🖍️ ";}
+.finale-clock{margin:18px 0 4px;font:900 clamp(84px,16vw,190px)/1 "Space Grotesk",sans-serif;letter-spacing:-.05em;color:#000000;font-variant-numeric:tabular-nums;text-shadow:0 0 38px rgba(45,212,164,.35)}
+.finale-clock.finale-warning{color:#c2640a;animation:finale-pulse 1s ease-in-out infinite}
+.finale-clock.finale-ended{color:#c20a1e;text-shadow:0 0 38px rgba(251,75,97,.45)}
+@keyframes finale-pulse{50%{transform:scale(1.03)}}
+.finale-turn{display:inline-flex;align-items:center;gap:14px;margin:6px 0 10px;padding:10px 20px;border:1px solid var(--line);border-radius:16px;background:rgba(0,0,0,0.04);font-weight:800;letter-spacing:1.2px;color:#20252f}
+.finale-turn b{font:900 clamp(30px,4vw,46px)/1 "Space Grotesk",sans-serif;color:#24a87f;font-variant-numeric:tabular-nums;min-width:2ch}
+.finale-turn.finale-swap{animation:finale-swap .9s ease-out}
+.finale-turn.finale-soon b{color:#c2640a}
+@keyframes finale-swap{0%{transform:scale(1.18);background:rgba(45,212,164,.3)}100%{transform:scale(1)}}
+.finale-bars{display:grid;gap:8px;max-width:640px;margin:8px auto 0}
+.finale-bar{height:12px;border-radius:20px;background:#f9f9fa;overflow:hidden}
+.finale-bar i{display:block;height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#2dd4a4,#65d0ff);transition:width .12s linear}
+.finale-bar.total i{background:linear-gradient(90deg,#f64c65,#8454f4)}
+.finale-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
+.finale-ended-box{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+.finale-ended-box strong{display:block;margin-bottom:14px;color:#c20a29;font-size:16px}
+
+/* Score klein in de hoek tijdens de finale */
+body.finale-mode .scoreboard{position:fixed;z-index:30;right:16px;bottom:16px;left:auto;top:auto;width:auto;max-width:calc(100% - 32px);display:flex;gap:8px;margin:0;align-items:center}
+body.finale-mode .scoreboard .versus{display:none}
+body.finale-mode .score-card{min-height:0;padding:8px 14px;border-radius:14px;display:flex;align-items:center;gap:10px;background:rgba(239,240,244,0.94)}
+body.finale-mode .score-team{font-size:8px;letter-spacing:.8px}
+body.finale-mode .score-value{margin:0;font-size:30px;letter-spacing:-1px}
+body.finale-mode .score-caption{display:none}
+body.finale-mode .score-adjust{position:static;margin-left:4px}
+body.finale-mode .score-adjust-button{width:30px;height:30px;font-size:16px}
+body.finale-mode .score-card::after{display:none}
+
+/* Handmatig plus/min op het hostscherm */
+.score-adjust{position:absolute;z-index:2;right:16px;bottom:14px;display:flex;gap:8px}
+.score-adjust-button{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:#f4f5f7;color:#0c0f14;font:700 20px/1 "Space Grotesk",sans-serif;cursor:pointer;transition:transform .12s,background .15s,border-color .15s}
+.score-adjust-button:hover{transform:scale(1.08)}
+.score-adjust-button:active{transform:scale(.94)}
+.score-adjust-button.plus:hover{background:rgba(45,212,164,.22);border-color:rgba(45,212,164,.6)}
+.score-adjust-button.minus:hover{background:rgba(251,75,97,.22);border-color:rgba(251,75,97,.6)}
+
+/* Scorebord (tv) */
+body.score-finale-mode .score-shell.score-shell{grid-template-rows:auto minmax(0,1fr) auto}
+body.score-finale-mode .score-hero,body.score-finale-mode .score-status,body.score-finale-mode .score-shell>.topbar .topbar-right{display:none}
+body.score-finale-mode .score-shell .scoreboard{position:fixed;z-index:30;top:14px;right:18px;left:auto;width:auto;display:flex;gap:8px;margin:0}
+body.score-finale-mode .scoreboard .versus{display:none}
+body.score-finale-mode .score-shell .score-card{min-height:0;display:flex;align-items:center;gap:10px;padding:8px 16px;border-radius:14px;background:rgba(239,240,244,0.94)}
+body.score-finale-mode .score-shell .score-team{font-size:9px;letter-spacing:.8px}
+body.score-finale-mode .score-shell .score-value{margin:0;font-size:34px;letter-spacing:-1px}
+body.score-finale-mode .score-caption,body.score-finale-mode .score-card::after{display:none}
+.score-finale-section{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.score-finale-section h2{margin:6px 0 0;font:700 clamp(22px,3.2vw,44px)/1.1 "Space Grotesk",sans-serif}
+.score-finale-section .finale-clock{margin:2vh 0 0;font-size:clamp(100px,26vh,300px)}
+.score-finale-section .finale-turn{margin-top:1.5vh;font-size:clamp(11px,1.3vw,18px)}
+.score-finale-section .finale-turn b{font-size:clamp(40px,8vh,90px)}
+.score-finale-section .finale-bars{width:min(900px,80%);max-width:none}
+.score-finale-status{margin-top:2vh;color:#272c34;font-size:clamp(13px,1.5vw,22px);font-weight:700}
+.score-sound-button{position:fixed;z-index:31;left:14px;bottom:12px;padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:rgba(241,242,245,0.85);color:#3d444d;font-size:11px;font-weight:800;cursor:pointer}
+@media(max-width:620px){
+  body.finale-mode .scoreboard{left:8px;right:8px;bottom:8px;max-width:none;display:grid;grid-template-columns:1fr 1fr}
+  .score-adjust-button{width:34px;height:34px}
+}
+
+/* Licht thema: finale-aanpassingen */
+.finale-clock, .score-finale-section .finale-clock { text-shadow: none; }
+.finale-clock.finale-warning { color: #d9730d; }
+.finale-clock.finale-ended { color: #d62a45; text-shadow: none; }
+body.finale-mode .host-shell, body.finale-mode .app-shell, body.finale-mode main { padding-bottom: 84px; }
