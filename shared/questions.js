@@ -132,7 +132,7 @@ export const TOPICS = [
     title: "Tekenronde",
     icon: "🎨",
     type: "drawing",
-    drawingPrompts: ["Een aap", "Een kerstboom", "Een fiets", "Een sneeuwpop", "Een rendier"]
+    drawingPrompts: ["Een klapschaats", "Een kerstboom", "Een fiets", "Een sneeuwpop", "Een rendier"]
   },
   {
     id: "finale",
